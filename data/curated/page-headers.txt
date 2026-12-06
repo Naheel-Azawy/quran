@@ -1,0 +1,79 @@
+# What the printed Madinah Mushaf (King Fahd Complex, 1441) shows in the top
+# header of a page: the sura name and the juzu number.
+#
+# Format: page sura [juzu]   # note
+#   page, sura and juzu are one-based. juzu is only written where the juzu of
+#   the page differs from the juzu of its first aya.
+# A page that holds one sura and no juzu change needs no line. Every page
+# that holds two or more suras, or a juzu change, has one; build-tools/gen-json.js
+# fails if a line is missing, names a sura that is not on the page, or names a
+# juzu that does not touch it.
+#
+# How the lines were found: the header of all 51 pages with more than one sura
+# was read off page scans of the 1441 print (github.com/abarizqon/
+# quran-pages-images, kfgqpc/hafs-wasat). The sura of the page is the one with
+# the most text lines on it; on a tie the earlier one (page 434: Saba and Fatir
+# have six lines each, the header says Saba). The print names several suras on
+# pages 591 and 595 to 604 (a few short suras together); only the first name is
+# kept here, as the reader shows one name. The full list is in the note.
+# The juzu of a page is the juzu holding most of its text: page 121 (juzu 7
+# starts at 5:82, one aya before the page ends) and page 201 (juzu 11 starts at
+# 9:93, the last aya) print the earlier one, page 502 (juzu 26 starts at 46:1)
+# prints the later one.
+#
+# Evidence: reading the scans by eye, not a published table. Expect to check
+# a line against a printed copy if a header ever looks wrong.
+
+106 5
+121 - 6
+201 - 10
+221 11
+235 11
+255 14
+267 16
+293 17
+312 20
+359 24
+385 27
+396 28
+404 29
+434 34
+440 36
+458 39
+467 40
+489 43
+502 46 26
+515 49
+520 50
+523 51
+528 53
+531 55
+534 56
+537 56
+545 59
+551 61
+554 63
+564 68
+566 68
+568 69
+570 71
+575 73
+577 75
+578 75
+580 77
+583 78
+587 82
+589 84
+591 86   # print names 86 and 87
+592 88
+594 90
+595 91   # print names 91 and 92
+596 93   # print names 93 and 94 (92 only continues)
+597 95   # print names 95 and 96
+598 97   # print names 97 and 98
+599 99   # print names 99 and 100 (98 only continues)
+600 101   # print names 101 and 102 (100 only continues)
+601 103   # print names 103, 104 and 105
+602 106   # print names 106, 107 and 108
+603 109   # print names 109, 110 and 111
+604 112   # print names 112, 113 and 114

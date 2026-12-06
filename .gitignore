@@ -1,4 +1,41 @@
-build
-node_modules
+# Build output (make): generated sources, the wasm, the web build, the APK.
+/build/
+
+# Dependencies. clients/web/package-lock.json is NOT ignored: `npm ci` needs
+# it for a reproducible build. The root package.json and package-lock.json are
+# a by-product of `npm i xml2json` (see core/core.mk) and are not committed.
+node_modules/
 /package.json
-package-lock.json
+/package-lock.json
+
+# Fonts: me_quran.patched.ttf is made by fonts/scripts/patch.py.
+/fonts/out/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Android: signing keys and local settings must never be committed.
+*.keystore
+*.jks
+local.properties
+*.apk
+
+# Secrets
+.env
+.env.*
+
+# Editors and OS
+*~
+*.swp
+*.swo
+.#*
+\#*#
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Logs and scratch
+*.log

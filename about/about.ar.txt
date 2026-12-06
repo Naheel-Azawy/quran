@@ -1,0 +1,101 @@
+# نص «حول»، النسخة العربية. عدّله كما تشاء؛ النسخة الإنجليزية في about.en.txt.
+#
+# تستخدمه صفحة الويب وتطبيق أندرويد (يُنسخ إلى ملفات البناء) عند اختيار اللغة
+# العربية. أما سطر الأوامر (الخيار -A) والقارئ في الطرفية (المفتاح a) فيعرضان
+# النسخة الإنجليزية فقط. أعد البناء لترى التعديل.
+#
+# الصيغة:
+#   الأسطر التي تبدأ بالرمز # تعليقات ولا تظهر
+#   السطر الفارغ ينهي الفقرة، وتُضمّ أسطر الفقرة الواحدة
+#   السطر الذي يبدأ بـ "= " عنوان
+#   الأسطر التي تبدأ بمسافتين تبقى كما هي (الإشعارات)
+#   {version} يُستبدل برقم الإصدار في Makefile
+#   عناوين الويب (https://...) تصبح روابط حيث تدعم الواجهة ذلك
+#   يجب أن يبقى الملف بترميز UTF-8
+
+قارئ القرآن {version}
+
+حقوق النشر (C) نهيل فيصل كمال، https://naheel.xyz
+
+الكود المصدري: https://github.com/Naheel-Azawy/quran
+
+= فحص وتنقيح
+
+نادية عادل عارف
+
+= الرخصة
+
+هذا البرنامج حر: يمكنك إعادة توزيعه و/أو تعديله وفق شروط رخصة جنو العمومية، الإصدار الثالث، كما نشرتها مؤسسة البرمجيات الحرة. يُوزَّع على أمل أن يكون مفيدًا، لكن دون أي ضمان. راجع ملف LICENSE للنص الكامل، أو https://www.gnu.org/licenses/gpl-3.0.html
+
+= نص القرآن
+
+نص القرآن، وبيانات السور والأجزاء والصفحات والسجدات، من مشروع تنزيل، https://tanzil.net . النص مرخّص برخصة المشاع الإبداعي، نسب المصنف 3.0 (https://creativecommons.org/licenses/by/3.0/). وتَرِد إشعاراته أدناه كما تشترط شروطه، بنصها الإنجليزي الأصلي. ومن شروطها: يجوز نسخ النص وتوزيعه كما هو، ولا يجوز تغييره؛ ويجب ذكر مصدره (مشروع تنزيل) مع رابط إلى tanzil.net؛ ويجب إيراد هذا الإشعار في كل نسخة. لمتابعة التحديثات: https://tanzil.net/updates/
+
+  Tanzil Quran Text (Uthmani, Version 1.1)
+  Copyright (C) 2007-2021 Tanzil Project
+  License: Creative Commons Attribution 3.0
+
+  This copy of the Quran text is carefully produced, highly
+  verified and continuously monitored by a group of specialists
+  at Tanzil Project.
+
+  TERMS OF USE:
+
+  - Permission is granted to copy and distribute verbatim copies
+    of this text, but CHANGING IT IS NOT ALLOWED.
+
+  - This Quran text can be used in any website or application,
+    provided that its source (Tanzil Project) is clearly indicated,
+    and a link is made to tanzil.net to enable users to keep
+    track of changes.
+
+  - This copyright notice shall be included in all verbatim copies
+    of the text, and shall be reproduced appropriately in all files
+    derived from or containing substantial portion of this text.
+
+  Please check updates at: http://tanzil.net/updates/
+
+أما النص بلا تشكيل، المستخدم في البحث، فإشعاره:
+
+  Tanzil Quran Text (Simple Clean, version 1.0.2)
+  Copyright (C) 2008-2010 Tanzil.net
+  License: Creative Commons Attribution 3.0
+
+  This copy of quran text is carefully produced, highly
+  verified and continuously monitored by a group of specialists
+  at Tanzil project.
+
+  TERMS OF USE:
+
+  - Permission is granted to copy and distribute verbatim copies
+    of this text, but CHANGING IT IS NOT ALLOWED.
+
+  - This quran text can be used in any website or application,
+    provided its source (Tanzil.net) is clearly indicated, and
+    a link is made to http://tanzil.net to enable users to keep
+    track of changes.
+
+  - This copyright notice shall be included in all verbatim copies
+    of the text, and shall be reproduced appropriately in all files
+    derived from or containing substantial portion of this text.
+
+  Please check updates at: http://tanzil.net/updates/
+
+= التفسير والترجمات
+
+كتب التفسير والترجمات ليست جزءًا من هذا البرنامج، بل تُجلب عند الطلب من مشروع tafsir_api، https://github.com/spa5k/tafsir_api ، عبر مرايا jsDelivr (https://www.jsdelivr.com) وGitHub. وكل كتاب ملك لمؤلفه أو ناشره؛ انظر صفحة المشروع لقائمة الكتب ومصادرها.
+
+= التلاوات
+
+التلاوات ليست جزءًا من هذا البرنامج، بل تُبثّ أو تُحمَّل عند الطلب من:
+
+  mp3quran.net      https://mp3quran.net  (API: https://docs.mp3quran.net)
+  everyayah.com     https://everyayah.com
+
+والتلاوات ملك لقرّائها وناشريها؛ انظر موقع كل مصدر لمعرفة شروطه.
+
+= شكر وتقدير
+
+أسماء السور بالتشكيل: ويكيبيديا الإنجليزية، List of chapters in the Quran، https://en.wikipedia.org/wiki/List_of_chapters_in_the_Quran (CC BY-SA 4.0).
+
+الخط: me_quran، الخط والبيانات (c) 2005 Meor Ridzuan، مجاني للاستخدام غير التجاري. وأقواس أرقام الآيات المزخرفة مأخوذة من خط أميري لخالد هوسني، رخصة SIL للخطوط المفتوحة 1.1، https://github.com/aliftype/amiri

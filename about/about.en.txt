@@ -1,0 +1,102 @@
+# About text, English. Edit freely; the Arabic version is about.ar.txt.
+#
+# Used by every client: the web page and Android app (copied into the build,
+# in the interface language), the command line (-A) and the terminal reader
+# (key a), which show this English file only and have it built into the
+# program. Rebuild to see a change.
+#
+# Format:
+#   lines starting with # are comments and are not shown
+#   a blank line ends a paragraph; the lines of a paragraph are joined
+#   a line starting with "= " is a heading
+#   lines starting with two spaces are kept as they are (notices)
+#   {version} is replaced by the version in the Makefile
+#   web addresses (https://...) become links where the client supports links
+#   keep the file UTF-8
+
+Quran Reader {version}
+
+Copyright (C) Naheel Faisal Kamal, https://naheel.xyz
+
+Source code: https://github.com/Naheel-Azawy/quran
+
+= Review and revision
+
+Nadia Adel Aref
+
+= License
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License, version 3, as published by the Free Software Foundation. It is distributed in the hope that it will be useful, but without any warranty. See the LICENSE file for the full text, or https://www.gnu.org/licenses/gpl-3.0.html
+
+= Quran text
+
+The Quran text, and the data on suras, juzs, pages and sajdas, come from the Tanzil Project, https://tanzil.net . The text is licensed under Creative Commons Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/). Its notices follow as the terms require. Please check for updates at https://tanzil.net/updates/
+
+  Tanzil Quran Text (Uthmani, Version 1.1)
+  Copyright (C) 2007-2021 Tanzil Project
+  License: Creative Commons Attribution 3.0
+
+  This copy of the Quran text is carefully produced, highly
+  verified and continuously monitored by a group of specialists
+  at Tanzil Project.
+
+  TERMS OF USE:
+
+  - Permission is granted to copy and distribute verbatim copies
+    of this text, but CHANGING IT IS NOT ALLOWED.
+
+  - This Quran text can be used in any website or application,
+    provided that its source (Tanzil Project) is clearly indicated,
+    and a link is made to tanzil.net to enable users to keep
+    track of changes.
+
+  - This copyright notice shall be included in all verbatim copies
+    of the text, and shall be reproduced appropriately in all files
+    derived from or containing substantial portion of this text.
+
+  Please check updates at: http://tanzil.net/updates/
+
+The text without vowel marks, used for search, carries this notice:
+
+  Tanzil Quran Text (Simple Clean, version 1.0.2)
+  Copyright (C) 2008-2010 Tanzil.net
+  License: Creative Commons Attribution 3.0
+
+  This copy of quran text is carefully produced, highly
+  verified and continuously monitored by a group of specialists
+  at Tanzil project.
+
+  TERMS OF USE:
+
+  - Permission is granted to copy and distribute verbatim copies
+    of this text, but CHANGING IT IS NOT ALLOWED.
+
+  - This quran text can be used in any website or application,
+    provided its source (Tanzil.net) is clearly indicated, and
+    a link is made to http://tanzil.net to enable users to keep
+    track of changes.
+
+  - This copyright notice shall be included in all verbatim copies
+    of the text, and shall be reproduced appropriately in all files
+    derived from or containing substantial portion of this text.
+
+  Please check updates at: http://tanzil.net/updates/
+
+= Tafsir and translations
+
+Tafsir and translation books are not part of this program. They are fetched on request from the tafsir_api project, https://github.com/spa5k/tafsir_api , through the mirrors jsDelivr (https://www.jsdelivr.com) and GitHub. Each book belongs to its author or publisher; see the project page for the list of books and their sources.
+
+= Recitation
+
+Recitations are not part of this program. They are streamed or downloaded on request from:
+
+  mp3quran.net      https://mp3quran.net  (API: https://docs.mp3quran.net)
+  everyayah.com     https://everyayah.com
+
+The recitations belong to the reciters and their publishers; see each site for its terms.
+
+= Other credits
+
+Sura names with vowel marks: English Wikipedia, List of chapters in the Quran, https://en.wikipedia.org/wiki/List_of_chapters_in_the_Quran (CC BY-SA 4.0).
+
+Font: me_quran, typeface and data (c) 2005 Meor Ridzuan, free for non commercial use. The ornate verse-number braces are taken from Amiri by Khaled Hosny, SIL Open Font License 1.1, https://github.com/aliftype/amiri

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="icon" href="res/icon.png">
+        <link rel="stylesheet" href="style.css">
+        <meta name="description" content="The holy Quran">
+        <meta name="keywords" content="quran islam">
+        <meta name="author" content="Naheel">
+        <title data-i18n="app.title">القرآن الكريم</title>
+    </head>
+    <body>
+        <main class="pager-wrap">
+            <button id="btn-prev" class="nav-btn nav-prev" aria-label="الصفحة السابقة" title="الصفحة السابقة" data-icon="chevron-back" data-i18n-aria-label="nav.prevPage" data-i18n-title="nav.prevPage"></button>
+
+            <div id="output"></div>
+
+            <button id="btn-next" class="nav-btn nav-next" aria-label="الصفحة التالية" title="الصفحة التالية" data-icon="chevron-back" data-i18n-aria-label="nav.nextPage" data-i18n-title="nav.nextPage"></button>
+        </main>
+
+        <button id="btn-menu" class="fab-menu" aria-label="القائمة" title="القائمة" data-i18n-aria-label="menu.title" data-i18n-title="menu.title">
+            <span class="fab-icon" data-icon="menu-bars" aria-hidden="true"></span>
+            <span class="fab-handle" data-icon="handle-up" aria-hidden="true"></span>
+        </button>
+
+        <!-- ---------- mini audio player (main view; only while a playback session exists) ---------- -->
+
+        <div id="mini-player" class="mini-player" hidden>
+            <button id="btn-mini-playpause" class="icon-btn audio-playpause" aria-label="تشغيل" title="تشغيل" data-icon="play-pause-sm" data-i18n-aria-label="audio.action.play" data-i18n-title="audio.action.play"></button>
+            <button id="btn-mini-label" class="icon-btn mini-locate" type="button" aria-label="الانتقال إلى الآية الجارية" title="الانتقال إلى الآية الجارية" data-icon="locate" data-i18n-aria-label="audio.mini.jump" data-i18n-title="audio.mini.jump"></button>
+            <button id="btn-mini-stop" class="icon-btn" aria-label="إيقاف" title="إيقاف" data-icon="stop-sm" data-i18n-aria-label="audio.stop" data-i18n-title="audio.stop"></button>
+        </div>
+
+        <div id="overlay-backdrop" hidden></div>
+
+        <!-- ---------- first-run tips ---------- -->
+
+        <div id="tips" class="tips" hidden role="dialog" aria-labelledby="tips-title">
+            <div class="tips-card">
+                <h2 id="tips-title" data-i18n="tips.title">كيفية الاستخدام</h2>
+                <ul class="tips-list">
+                    <li><span class="tips-icon" data-icon="tip-swipe"></span><span id="tips-swipe"></span></li>
+                    <li><span class="tips-icon" data-icon="tip-tap"></span><span data-i18n="tips.tap">المس أي آية للاستماع إليها أو قراءة تفسيرها أو نسخها</span></li>
+                    <li><span class="tips-icon" data-icon="tip-menu"></span><span id="tips-menu"></span></li>
+                </ul>
+                <button id="tips-ok" class="btn-primary" type="button" data-i18n="tips.ok">حسنًا</button>
+            </div>
+        </div>
+
+        <!-- ---------- external-server consent dialog (sits above everything else) ---------- -->
+
+        <div id="consent-backdrop" class="consent-backdrop" hidden></div>
+        <section id="panel-consent" class="consent-dialog" hidden role="alertdialog" aria-labelledby="consent-title">
+            <div class="panel-header">
+                <h2 id="consent-title" data-i18n="consent.title">الاتصال بخادم خارجي</h2>
+            </div>
+            <div class="consent-body">
+                <p id="consent-message"></p>
+                <p id="consent-server-name" class="consent-server-name"></p>
+                <p id="consent-url" class="consent-url" dir="ltr"></p>
+            </div>
+            <div class="consent-actions">
+                <button id="consent-btn-no" class="btn-secondary" data-i18n="consent.no">لا</button>
+                <button id="consent-btn-yes" class="btn-secondary" data-i18n="consent.yes">نعم</button>
+                <button id="consent-btn-remember" class="btn-primary" data-i18n="consent.remember">نعم، وتذكر</button>
+            </div>
+        </section>
+
+        <!-- ---------- main menu: search, where-am-I + page slider, listen, shortcuts, display ---------- -->
+
+        <div id="sheet" hidden>
+        <section id="panel-menu" class="overlay-panel panel-menu" data-autofocus="fine-pointer" hidden>
+            <div class="panel-header">
+                <input id="menu-search" type="search" placeholder="ابحث في القرآن، أو اكتب صفحة أو سورة:آية…" autocomplete="off" enterkeyhint="search" aria-label="بحث" data-i18n-placeholder="menu.searchPlaceholder" data-i18n-aria-label="menu.search">
+                <button class="icon-btn" data-close aria-label="إغلاق" data-icon="close" data-i18n-aria-label="common.close"></button>
+            </div>
+
+            <div id="menu-home" class="menu-home">
+                <div class="menu-section menu-location">
+                    <div id="menu-sura-name" class="menu-sura-name"></div>
+                    <div class="menu-page-row">
+                        <input id="page-slider" type="range" min="1" max="604" step="1" value="1" aria-label="اذهب إلى صفحة" data-i18n-aria-label="page.ariaLabel">
+                        <input id="page-input" type="text" inputmode="numeric" autocomplete="off" aria-label="اذهب إلى صفحة" data-i18n-aria-label="page.ariaLabel">
+                    </div>
+                </div>
+
+                <div class="menu-section menu-audio-strip">
+                    <button id="btn-menu-audio-playpause" class="icon-btn audio-playpause" aria-label="تشغيل" title="تشغيل" data-icon="play-pause-sm" data-i18n-aria-label="audio.action.play" data-i18n-title="audio.action.play"></button>
+                    <button id="btn-menu-audio-label" class="menu-audio-label" type="button"></button>
+                    <button id="btn-menu-audio-stop" class="icon-btn" aria-label="إيقاف" title="إيقاف" disabled data-icon="stop-sm" data-i18n-aria-label="audio.stop" data-i18n-title="audio.stop"></button>
+                </div>
+
+                <div class="menu-tiles">
+                    <button class="menu-tile" data-target="panel-suras">
+                        <span class="menu-tile-icon" data-icon="menu-index"></span>
+                        <span class="menu-tile-label" data-i18n="menu.suras">الفهرس</span>
+                    </button>
+                    <button class="menu-tile" data-target="panel-bookmarks">
+                        <span class="menu-tile-icon" data-icon="bookmark"></span>
+                        <span class="menu-tile-label" data-i18n="menu.bookmarks">العلامات</span>
+                    </button>
+                    <button class="menu-tile" data-target="panel-settings">
+                        <span class="menu-tile-icon" data-icon="settings"></span>
+                        <span class="menu-tile-label" data-i18n="menu.settings">الإعدادات</span>
+                    </button>
+                </div>
+            </div>
+
+            <ul id="menu-results" class="result-list" hidden></ul>
+        </section>
+
+        <!-- ---------- sura index (custom, not a native select) ---------- -->
+
+        <section id="panel-suras" class="overlay-panel" hidden>
+            <div class="panel-header">
+                <button class="icon-btn icon-back" data-back="panel-menu" aria-label="رجوع" title="رجوع" data-icon="chevron-back" data-i18n-aria-label="common.back" data-i18n-title="common.back"></button>
+                <h2 data-i18n="menu.suras">الفهرس</h2>
+                <button class="icon-btn" data-close aria-label="إغلاق" data-icon="close" data-i18n-aria-label="common.close"></button>
+            </div>
+            <div class="panel-subheader">
+                <input id="sura-filter" type="search" placeholder="ابحث عن سورة…" autocomplete="off" data-i18n-placeholder="suras.filterPlaceholder">
+            </div>
+            <ul id="sura-list" class="sura-list" role="listbox" aria-label="السور" data-i18n-aria-label="suras.ariaLabel"></ul>
+        </section>
+
+        <!-- ---------- bookmarks ---------- -->
+
+        <section id="panel-bookmarks" class="overlay-panel" hidden>
+            <div class="panel-header">
+                <button class="icon-btn icon-back" data-back="panel-menu" aria-label="رجوع" title="رجوع" data-icon="chevron-back" data-i18n-aria-label="common.back" data-i18n-title="common.back"></button>
+                <h2 data-i18n="menu.bookmarks">العلامات</h2>
+                <button class="icon-btn" data-close aria-label="إغلاق" data-icon="close" data-i18n-aria-label="common.close"></button>
+            </div>
+            <div class="panel-scroll">
+                <p id="bookmark-empty" class="bookmark-empty" data-i18n="bookmarks.empty">لا توجد علامات بعد. المس آية ثم اضغط «علامة».</p>
+                <ul id="bookmark-list" class="bookmark-list"></ul>
+            </div>
+        </section>
+
+        <!-- ---------- settings (display, audio, tafsir; one scrolling list) ---------- -->
+
+        <section id="panel-settings" class="overlay-panel" hidden>
+            <div class="panel-header">
+                <button class="icon-btn icon-back" data-back="panel-menu" aria-label="رجوع" title="رجوع" data-icon="chevron-back" data-i18n-aria-label="common.back" data-i18n-title="common.back"></button>
+                <h2 data-i18n="menu.settings">الإعدادات</h2>
+                <button class="icon-btn" data-close aria-label="إغلاق" data-icon="close" data-i18n-aria-label="common.close"></button>
+            </div>
+
+            <div class="panel-scroll">
+                <h3 class="group-title" data-i18n="settings.display">العرض</h3>
+
+                <div class="setting-group">
+                    <span class="setting-label" data-i18n="settings.theme">المظهر</span>
+                    <div class="theme-swatches" role="radiogroup" aria-label="المظهر" data-i18n-aria-label="settings.theme">
+                        <button class="swatch swatch-black"  data-theme="black"  aria-label="أسود" data-i18n-aria-label="theme.black"></button>
+                        <button class="swatch swatch-white"  data-theme="white"  aria-label="أبيض" data-i18n-aria-label="theme.white"></button>
+                        <button class="swatch swatch-yellow" data-theme="yellow" aria-label="أصفر" data-i18n-aria-label="theme.yellow"></button>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <label class="switch">
+                        <input type="checkbox" id="simple-toggle">
+                        <span class="switch-track"><span class="switch-thumb"></span></span>
+                        <span class="switch-label" data-i18n="settings.hideDiacritics">إخفاء التشكيل</span>
+                    </label>
+                </div>
+
+                <div class="setting-group">
+                    <label class="setting-label" for="language-select" data-i18n="settings.language">اللغة</label>
+                    <select id="language-select">
+                        <option value="system" data-i18n="language.system">لغة النظام</option>
+                        <option value="ar" data-i18n="language.ar">العربية</option>
+                        <option value="en" data-i18n="language.en">English</option>
+                    </select>
+                </div>
+
+                <h3 class="group-title" data-i18n="menu.audio">الاستماع</h3>
+
+                <div class="setting-group">
+                    <label class="setting-label" for="reader-select" data-i18n="audio.reader">القارئ</label>
+                    <select id="reader-select"></select>
+                </div>
+
+                <div class="setting-group">
+                    <label class="setting-label" for="server-select" data-i18n="settings.server">الخادم</label>
+                    <select id="server-select"></select>
+                </div>
+
+                <div class="setting-group">
+                    <label class="switch">
+                        <input type="checkbox" id="autoadvance-toggle">
+                        <span class="switch-track"><span class="switch-thumb"></span></span>
+                        <span class="switch-label" data-i18n="audio.autoAdvance">الانتقال التلقائي للآية التالية</span>
+                    </label>
+                </div>
+
+                <div class="setting-group">
+                    <label class="switch">
+                        <input type="checkbox" id="skipsilence-toggle">
+                        <span class="switch-track"><span class="switch-thumb"></span></span>
+                        <span class="switch-label" data-i18n="audio.skipSilence">تخطي الصمت في نهاية الآية</span>
+                    </label>
+                </div>
+
+                <div class="setting-group" id="audio-downloads-group" hidden>
+                    <button id="btn-audio-downloads" class="link-btn" type="button" data-target="panel-audio-downloads" data-i18n="audio.downloads.link">إدارة التلاوات المحمّلة</button>
+                </div>
+
+                <h3 class="group-title" data-i18n="menu.tafsir">التفسير والترجمة</h3>
+
+                <div class="setting-group">
+                    <span class="setting-label" data-i18n="tafsir.editionLabel">الإصدار الافتراضي (تفسير / ترجمة)</span>
+                    <button id="tafsir-edition-select" class="edition-field" type="button" aria-haspopup="true">
+                        <span class="edition-field-label" data-i18n="tafsir.loading">جارٍ التحميل...</span>
+                        <span class="edition-field-chevron" data-icon="chevron-down"></span>
+                    </button>
+                </div>
+
+                <div class="setting-group">
+                    <label class="setting-label" for="tafsir-server-select" data-i18n="tafsir.serverLabel">الخادم الافتراضي</label>
+                    <select id="tafsir-server-select"></select>
+                </div>
+
+                <div class="tafsir-add-server-row">
+                    <button id="btn-tafsir-add-server" class="link-btn" type="button" data-icon="plus" data-i18n="tafsir.addServer"> إضافة خادم مخصص</button>
+                </div>
+
+                <div id="tafsir-add-server-form" class="tafsir-add-server-form" hidden>
+                    <label class="setting-label" for="tafsir-server-name" data-i18n="tafsir.serverNameLabel">اسم الخادم (اختياري)</label>
+                    <input id="tafsir-server-name" type="text" placeholder="مثال: خادمي الخاص" autocomplete="off" data-i18n-placeholder="tafsir.serverNamePlaceholder">
+                    <label class="setting-label" for="tafsir-server-url" data-i18n="tafsir.serverUrlLabel">رابط الخادم</label>
+                    <input id="tafsir-server-url" type="url" placeholder="https://example.com/tafsir" dir="ltr" autocomplete="off">
+                    <div class="tafsir-add-server-actions">
+                        <button id="btn-tafsir-server-cancel" class="btn-secondary" type="button" data-i18n="common.cancel">إلغاء</button>
+                        <button id="btn-tafsir-server-save" class="btn-primary" type="button" data-i18n="common.add">إضافة</button>
+                    </div>
+                </div>
+
+                <div class="setting-group" id="tafsir-remove-server-group" hidden>
+                    <span class="setting-label" data-i18n="tafsir.customServerNote">هذا خادم مخصص</span>
+                    <button id="btn-tafsir-remove-server" class="btn-danger" type="button" data-i18n="tafsir.removeServer">حذف الخادم</button>
+                </div>
+
+                <p class="tafsir-hint" data-i18n="tafsir.hint">سيُطلب منك تأكيد الاتصال بالخادم قبل أول طلب لعرض التفسير.</p>
+
+                <div class="setting-group" id="tafsir-books-group" hidden>
+                    <button id="btn-tafsir-books" class="link-btn" type="button" data-target="panel-tafsir-books" data-i18n="tafsir.books.link">إدارة الكتب المحمّلة</button>
+                </div>
+
+                <div class="setting-group">
+                    <button id="btn-show-tips" class="link-btn" type="button" data-i18n="settings.showTips">كيفية الاستخدام</button>
+                </div>
+
+                <div class="setting-group">
+                    <button class="link-btn" type="button" data-target="panel-about" data-i18n="settings.about">حول</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ---------- about (the text is about/about.*.txt at the top of the project, loaded by app/about.js) ---------- -->
+
+        <section id="panel-about" class="overlay-panel" hidden>
+            <div class="panel-header">
+                <button class="icon-btn icon-back" data-back="panel-settings" aria-label="رجوع" title="رجوع" data-icon="chevron-back" data-i18n-aria-label="common.back" data-i18n-title="common.back"></button>
+                <h2 data-i18n="settings.about">حول</h2>
+                <button class="icon-btn" data-close aria-label="إغلاق" data-icon="close" data-i18n-aria-label="common.close"></button>
+            </div>
+
+            <div id="about-text" class="panel-scroll about"></div>
+        </section>
+
+        <!-- ---------- tafsir books (downloaded copies; Android only, reached from settings) ---------- -->
+
+        <section id="panel-tafsir-books" class="overlay-panel" hidden>
+            <div class="panel-header">
+                <button class="icon-btn icon-back" data-back="panel-settings" aria-label="رجوع" title="رجوع" data-icon="chevron-back" data-i18n-aria-label="common.back" data-i18n-title="common.back"></button>
+                <h2 data-i18n="tafsir.books.title">كتب التفسير</h2>
+                <button class="icon-btn" data-close aria-label="إغلاق" data-icon="close" data-i18n-aria-label="common.close"></button>
+            </div>
+            <div class="panel-subheader">
+                <input id="books-filter" type="search" placeholder="ابحث عن تفسير أو لغة…" autocomplete="off" data-i18n-placeholder="tafsir.books.filter">
+                <p id="books-summary" class="books-summary"></p>
+                <p id="books-message" class="books-message" role="status" hidden></p>
+            </div>
+            <div id="books-list" class="edition-picker-list"></div>
+            <p class="tafsir-hint" data-i18n="tafsir.books.hint">يُحمَّل كل كتاب كاملًا.</p>
+        </section>
+
+        <!-- ---------- audio downloads (whole-sura recitations; Android only, reached from settings) ---------- -->
+
+        <section id="panel-audio-downloads" class="overlay-panel" hidden>
+            <div class="panel-header">
+                <button class="icon-btn icon-back" data-back="panel-settings" aria-label="رجوع" title="رجوع" data-icon="chevron-back" data-i18n-aria-label="common.back" data-i18n-title="common.back"></button>
+                <h2 data-i18n="audio.downloads.title">التلاوات المحمّلة</h2>
+                <button class="icon-btn" data-close aria-label="إغلاق" data-icon="close" data-i18n-aria-label="common.close"></button>
+            </div>
+            <div class="panel-subheader">
+                <p id="audio-downloads-summary" class="books-summary"></p>
+                <p id="audio-downloads-message" class="books-message" role="status" hidden></p>
+            </div>
+            <div id="audio-downloads-list" class="edition-picker-list"></div>
+            <p class="tafsir-hint" data-i18n="audio.downloads.hint">تُحمَّل السور من mp3quran.net.</p>
+        </section>
+
+        <!-- ---------- edition picker (categorized by language, shared by the settings panel and the aya panel) ---------- -->
+
+        <section id="panel-edition-picker" class="overlay-panel" hidden>
+            <div class="panel-header">
+                <button class="icon-btn icon-back" id="btn-edition-picker-back" aria-label="رجوع" title="رجوع" data-icon="chevron-back" data-i18n-aria-label="common.back" data-i18n-title="common.back"></button>
+                <h2 data-i18n="tafsir.chooseEdition">اختر إصدارًا</h2>
+                <button class="icon-btn" data-close aria-label="إغلاق" data-icon="close" data-i18n-aria-label="common.close"></button>
+            </div>
+            <div class="panel-subheader">
+                <input id="edition-filter" type="search" placeholder="ابحث عن تفسير أو لغة…" autocomplete="off" data-i18n-placeholder="tafsir.editionFilterPlaceholder">
+            </div>
+            <div id="edition-picker-list" class="edition-picker-list" role="listbox" aria-label="الإصدارات" data-i18n-aria-label="tafsir.editionsAriaLabel"></div>
+        </section>
+
+        <!-- ---------- aya detail (opened by tapping an aya on the page) ---------- -->
+
+        <section id="panel-aya" class="overlay-panel" hidden>
+            <div class="panel-header">
+                <h2 id="aya-title" dir="rtl"></h2>
+                <button class="icon-btn" data-close aria-label="إغلاق" data-icon="close" data-i18n-aria-label="common.close"></button>
+            </div>
+
+            <div id="aya-content" class="aya-content">
+                <p id="aya-text" class="aya-detail-text" dir="rtl"></p>
+                <div id="aya-tafsir-section" class="tafsir-section" hidden>
+                    <button id="aya-tafsir-edition" class="edition-field" type="button" aria-haspopup="true">
+                        <span class="edition-field-label" data-i18n="tafsir.chooseEdition">اختر إصدارًا</span>
+                        <span class="edition-field-chevron" data-icon="chevron-down"></span>
+                    </button>
+                    <div id="tafsir-content" class="tafsir-content"></div>
+                </div>
+            </div>
+
+            <div class="aya-actions">
+                <button id="btn-play-from-aya" class="act-btn" type="button">
+                    <span class="act-icon" data-icon="play-sm"></span>
+                    <span class="act-label" data-i18n="aya.play">استماع</span>
+                </button>
+                <button id="btn-aya-tafsir" class="act-btn" type="button" aria-pressed="false">
+                    <span class="act-icon" data-icon="menu-tafsir"></span>
+                    <span class="act-label" data-i18n="aya.tafsir">تفسير</span>
+                </button>
+                <button id="btn-aya-bookmark" class="act-btn" type="button" aria-pressed="false">
+                    <span class="act-icon" data-icon="bookmark"></span>
+                    <span class="act-label" data-i18n="aya.bookmark">علامة</span>
+                </button>
+                <button id="btn-aya-copy" class="act-btn" type="button">
+                    <span class="act-icon" data-icon="copy"></span>
+                    <span class="act-label" id="aya-copy-label" data-i18n="aya.copy">نسخ</span>
+                </button>
+            </div>
+
+            <div class="aya-nav">
+                <button id="btn-aya-prev" class="icon-btn" aria-label="الآية السابقة" title="الآية السابقة" data-icon="audio-prev" data-i18n-aria-label="aya.prev" data-i18n-title="aya.prev"></button>
+                <span id="aya-nav-label" class="aya-nav-label"></span>
+                <button id="btn-aya-next" class="icon-btn" aria-label="الآية التالية" title="الآية التالية" data-icon="audio-next" data-i18n-aria-label="aya.next" data-i18n-title="aya.next"></button>
+            </div>
+        </section>
+        </div>
+
+        <!-- outside the sheet: position:fixed must be relative to the screen, not to its transform -->
+        <div id="activity" class="activity" aria-live="polite" hidden></div>
+
+        <div id="audio-toast" class="audio-toast" role="status" hidden></div>
+
+    </body>
+</html>
+

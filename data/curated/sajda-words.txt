@@ -1,0 +1,24 @@
+# Words over which the printed Mushaf draws the sajda line.
+# sura|aya|first word|last word
+# sura and aya count from 1. Words count from 0 within the aya, as printed
+# (a stop sign belongs to the word before it; the ۩ sign is not a word), and
+# the range is inclusive. The line is not always on the aya that ends with
+# the ۩ sign: it may be on an earlier aya of the same sura (13:15 is marked at
+# 13:15, but 16:50 at 16:49, 17:109 at 17:107, 27:26 at 27:25, 41:38 at
+# 41:37). Each sajda of quran-data.xml needs at least one line, at or before
+# its own aya and after the previous sajda of that sura; gen-json.js checks it.
+7|206|9|10
+13|15|0|1
+16|49|0|1
+17|107|15|17
+19|58|26|27
+22|18|4|5
+22|77|4|4
+25|60|3|4
+27|25|0|2
+32|15|7|8
+38|24|29|30
+41|37|11|12
+53|62|0|1
+84|21|4|5
+96|19|3|3

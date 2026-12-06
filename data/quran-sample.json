@@ -1,5 +1,5 @@
 {
-    "tanzil_copyright": "",
+    "tanzilCopyright": "",
     "suras": [
         {
             "index": 0,
@@ -14,9 +14,9 @@
                 }
             ],
             "start": 0,
-            "name_ar": "",
-            "name_en": "",
-            "name_tr": "",
+            "name": "",
+            "nameEn": "",
+            "nameTr": "",
             "type": "meccan|medinan",
             "order": 0,
             "rukus": 0
@@ -28,9 +28,11 @@
     "rukus": [ 0 ],
     "pages": [ 0 ],
     "sajdas": [ 0 ],
-    "sajdas_types": [ "obligatory|recommended" ],
+    "sajdasTypes": [ "obligatory|recommended" ],
     "tafseer": {
-        "ar": [ "" ],
-        "en": [ "" ]
+        "arMuyassar": [ "" ],
+        "enSahih": [ "" ],
+        "ruSahih": [ "" ],
+        "ierab": [ "" ]
     }
 }
