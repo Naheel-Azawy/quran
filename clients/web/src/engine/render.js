@@ -279,7 +279,12 @@ const EMPTY_LINE = '<span class="ln"><br></span>';
 export function render(engine, page, simple) {
     // not justified in columns: fitPage justifies by measuring, see fit.js
     const lines = engine.get_page(page, simple, false).split("\n");
-    const [header, sura] = mk_header(lines[0]);
+    const [header, headerSura] = mk_header(lines[0]);
+    // The ayas before the first banner on the page belong to the sura of the
+    // page's first aya. The header names the sura holding most of the page
+    // (see quran-index.js), which is a later one when a sura ends at the top.
+    const first = engine.pageFirstAya(page);
+    const sura  = first ? first.sura : headerSura;
 
     // TODO: pages 0-1 render extra lines that don't belong on the page;
     // cut them off here until that's fixed upstream

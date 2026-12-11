@@ -42,8 +42,7 @@ export function firstPageOfSura(sura) {
 // First aya to play for "listen from this page".
 export function firstAyaOfPage(page) {
     page = Math.max(0, Math.min(TOTAL_PAGES - 1, page));
-    const loc = engine.pageFirstLoc(page);
-    return { sura: loc >> 9, aya: loc & 0x1FF };
+    return engine.pageFirstAya(page);
 }
 
 export function pageOfSuraAya(sura, aya) {

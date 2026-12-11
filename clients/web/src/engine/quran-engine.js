@@ -188,11 +188,15 @@ export async function loadQuranEngine(wasmPath = "quran.wasm") {
 
     const suraAyas     = sura => quran_sura_ayas(sura);
     const ayaPage      = (sura, aya) => quran_aya_page(sura, aya);      // -1 if invalid
-    const pageFirstLoc = page => quran_page_first_loc(page);            // -1 if invalid
+    // { sura, aya } of the first aya on a page, null if invalid
+    const pageFirstAya = page => {
+        const loc = quran_page_first_loc(page);
+        return loc < 0 ? null : locDecode(loc);
+    };
     const pageHeaderSura = page => quran_page_header_sura(page);        // sura the page header names, -1 if invalid
 
     return {
         get_page, get_aya, ayaText, search, linePlan, sajdaSpan,
-        getIndex, suraName, suraTitle, suraAyas, ayaPage, pageFirstLoc, pageHeaderSura,
+        getIndex, suraName, suraTitle, suraAyas, ayaPage, pageFirstAya, pageHeaderSura,
     };
 }
