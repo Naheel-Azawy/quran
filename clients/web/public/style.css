@@ -133,9 +133,11 @@ input, button, select {
     transition: opacity .2s ease, transform .15s ease;
 }
 
-.nav-btn:hover {
-    opacity: 1;
-    transform: translateY(-50%) scale(1.08);
+@media (hover: hover) {
+    .nav-btn:hover {
+        opacity: 1;
+        transform: translateY(-50%) scale(1.08);
+    }
 }
 
 .nav-btn:active {
@@ -147,9 +149,11 @@ input, button, select {
     cursor:  default;
 }
 
-.nav-btn:disabled:hover {
-    opacity:   .3;
-    transform: translateY(-50%);
+@media (hover: hover) {
+    .nav-btn:disabled:hover {
+        opacity:   .3;
+        transform: translateY(-50%);
+    }
 }
 
 .nav-next { left:  .5em; }
@@ -180,7 +184,9 @@ input, button, select {
                      background-color .25s ease, border-color .25s ease;
 }
 
-.fab-menu:hover   { opacity: 1; color: var(--accent); }
+@media (hover: hover) {
+    .fab-menu:hover   { opacity: 1; color: var(--accent); }
+}
 .fab-menu:active  { opacity: 1; background: var(--bg2); }
 
 .fab-icon {
@@ -921,8 +927,10 @@ input, button, select {
     white-space: nowrap;
 }
 
-.menu-audio-label:hover {
-    color: var(--accent);
+@media (hover: hover) {
+    .menu-audio-label:hover {
+        color: var(--accent);
+    }
 }
 
 .menu-audio-strip .icon-btn:disabled {
@@ -955,7 +963,9 @@ input, button, select {
     transition:      background-color .15s ease, transform .1s ease;
 }
 
-.menu-tile:hover  { background: var(--bg2); }
+@media (hover: hover) {
+    .menu-tile:hover  { background: var(--bg2); }
+}
 .menu-tile:active { transform: scale(.96); }
 
 .menu-tile-icon {
@@ -997,8 +1007,10 @@ input, button, select {
     border-top: none;
 }
 
-.sura-item:hover {
-    background: var(--bg2);
+@media (hover: hover) {
+    .sura-item:hover {
+        background: var(--bg2);
+    }
 }
 
 .sura-item.active {
@@ -1058,8 +1070,10 @@ input, button, select {
     border-top: none;
 }
 
-.juzu-item:hover {
-    background: var(--bg2);
+@media (hover: hover) {
+    .juzu-item:hover {
+        background: var(--bg2);
+    }
 }
 
 .juzu-meta {
@@ -1117,8 +1131,10 @@ input, button, select {
     border-top: none;
 }
 
-.edition-item:hover {
-    background: var(--bg2);
+@media (hover: hover) {
+    .edition-item:hover {
+        background: var(--bg2);
+    }
 }
 
 .edition-item.active {
@@ -1192,7 +1208,9 @@ input, button, select {
     transition:    transform .1s ease, filter .15s ease;
 }
 
-.btn-primary:hover  { filter: brightness(1.08); }
+@media (hover: hover) {
+    .btn-primary:hover  { filter: brightness(1.08); }
+}
 .btn-primary:active { transform: scale(.96); }
 
 /* ---------- Icon buttons (shared) ---------- */
@@ -1210,8 +1228,10 @@ input, button, select {
     transition:      background-color .15s ease, transform .1s ease;
 }
 
-.icon-btn:hover {
-    background: var(--bg2);
+@media (hover: hover) {
+    .icon-btn:hover {
+        background: var(--bg2);
+    }
 }
 
 .icon-btn:active {
@@ -1248,8 +1268,10 @@ input, button, select {
     animation-delay: calc(var(--i, 0) * 25ms);
 }
 
-.result-item:hover {
-    background: var(--bg2);
+@media (hover: hover) {
+    .result-item:hover {
+        background: var(--bg2);
+    }
 }
 
 .result-label {
@@ -1297,8 +1319,10 @@ input, button, select {
     transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
 }
 
-.swatch:hover {
-    transform: scale(1.1);
+@media (hover: hover) {
+    .swatch:hover {
+        transform: scale(1.1);
+    }
 }
 
 .swatch:active {
@@ -1526,8 +1550,10 @@ input, button, select {
     padding:     .3em;
 }
 
-.link-btn:hover {
-    text-decoration: underline;
+@media (hover: hover) {
+    .link-btn:hover {
+        text-decoration: underline;
+    }
 }
 
 .tafsir-add-server-row {
@@ -1563,7 +1589,9 @@ input, button, select {
     transition:    background-color .15s ease, transform .1s ease;
 }
 
-.btn-secondary:hover  { background: var(--bg2); }
+@media (hover: hover) {
+    .btn-secondary:hover  { background: var(--bg2); }
+}
 .btn-secondary:active { transform: scale(.96); }
 
 .btn-danger {
@@ -1577,7 +1605,9 @@ input, button, select {
     transition:    background-color .15s ease, transform .1s ease;
 }
 
-.btn-danger:hover  { background: rgba(192, 57, 43, .12); }
+@media (hover: hover) {
+    .btn-danger:hover  { background: rgba(192, 57, 43, .12); }
+}
 .btn-danger:active { transform: scale(.96); }
 
 .tafsir-hint {
@@ -1744,8 +1774,10 @@ input, textarea, button, select, a, div, section, [tabindex] {
     border-radius: .5em;
 }
 
-::-webkit-scrollbar-thumb:hover {
-    background: var(--fg);
+@media (hover: hover) {
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--fg);
+    }
 }
 
 /* No pull-to-refresh or rubber-banding anywhere. */
@@ -1822,7 +1854,9 @@ html {
     transition:      background-color .15s ease, transform .1s ease;
 }
 
-.act-btn:hover  { background: var(--bg2); }
+@media (hover: hover) {
+    .act-btn:hover  { background: var(--bg2); }
+}
 .act-btn:active { transform: scale(.96); }
 
 .act-icon {
@@ -1994,8 +2028,10 @@ html {
     text-align:  right;
 }
 
-.bookmark-main:hover {
-    background: var(--bg2);
+@media (hover: hover) {
+    .bookmark-main:hover {
+        background: var(--bg2);
+    }
 }
 
 .bookmark-text {
@@ -2067,10 +2103,12 @@ html {
     padding:         .6em .8em;
     justify-content: flex-start;
 }
-.setting-group > .link-btn:only-child:hover,
-.tafsir-add-server-row > .link-btn:hover {
-    background:      var(--bg2);
-    text-decoration: none;
+@media (hover: hover) {
+    .setting-group > .link-btn:only-child:hover,
+    .tafsir-add-server-row > .link-btn:hover {
+        background:      var(--bg2);
+        text-decoration: none;
+    }
 }
 
 

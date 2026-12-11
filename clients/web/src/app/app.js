@@ -265,8 +265,14 @@ async function main() {
     // An aya that runs over several lines is one span per line (see
     // balanceSpans in render.js), so :hover alone would light up one line of
     // it; mark every fragment instead.
-    output.addEventListener("mouseover", e => hoverAya(e.target.closest(".aya")));
-    output.addEventListener("mouseleave", () => hoverAya(null));
+    // Only where there is a pointer that hovers. A touch screen sends a
+    // mouseover with the tap, and iOS then treats a tap that changed what is
+    // on screen as "the hover" and withholds the click until a second tap.
+    // The :hover rules in style.css are gated the same way, on (hover: hover).
+    if (window.matchMedia("(hover: hover)").matches) {
+        output.addEventListener("mouseover", e => hoverAya(e.target.closest(".aya")));
+        output.addEventListener("mouseleave", () => hoverAya(null));
+    }
 
     bindPanelsUI();
     bindNavigationUI();

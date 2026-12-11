@@ -77,7 +77,7 @@ export default class ViewPager {
         this.container.addEventListener("touchmove", (e) => {
             if (this.basic) return;
             this._touchMove(e);
-        });
+        }, { passive: false });
 
         this.container.addEventListener("touchend", () => {
             if (this.basic) return;
@@ -279,6 +279,11 @@ export default class ViewPager {
                 return;
             }
         }
+        // This swipe is ours. Chrome counts a touch that moved without being
+        // cancelled as a scroll, and treats the next tap, up to about a second
+        // later, as the finger stopping that scroll: no click is sent. Taking
+        // the move over is what keeps that tap a tap.
+        if (e.cancelable) e.preventDefault();
         this.deltaX = this.baseDelta + (this.rtl ? dx : -dx);
         const now = performance.now();
         this.samples.push([now, x]);

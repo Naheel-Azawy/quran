@@ -112,6 +112,15 @@ function finish(cancelled) {
 export function bindSheetGestures() {
     document.addEventListener("touchstart",  onStart, { passive: true });
     document.addEventListener("touchmove",   onMove,  { passive: true });
+    // A touch that may become a sheet drag on the reader is cancelled from its
+    // first move: an uncancelled move makes Chrome swallow the click of the
+    // next tap (see ViewPager._touchMove). Cancelling a move does not cancel
+    // the tap's own click. On the reader only, which has touch-action: none
+    // and nothing to scroll; a non-passive listener on the document or the
+    // sheet would hold up the scrolling of the lists (see onMove).
+    document.querySelector(".pager-wrap").addEventListener("touchmove", e => {
+        if (st && e.cancelable) e.preventDefault();
+    }, { passive: false });
     document.addEventListener("touchend",    () => finish(false));
     document.addEventListener("touchcancel", () => finish(true));
 }
