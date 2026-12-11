@@ -52,22 +52,29 @@ export function cancelMorph() {
 
 // ---- finger-following drag ----
 // offset is the distance in px the sheet is pushed below its open position.
+// Only used in sheet mode (see sheet-gesture.js), where #sheet's transform is a
+// translateY.
+
+let dragH = 1;   // sheet height while a drag lasts: measured once, not per move
 
 export function dragBegin() {
     endMorph();
     sheetEl().classList.add("dragging");
     backdropEl().classList.add("dragging");
+    dragH = sheetEl().offsetHeight || 1;
 }
 
 export function sheetHeight() {
     return sheetEl().offsetHeight;
 }
 
+// Moves are written to the sheet's own transform and never read back: reading
+// a size here forces a layout on every touch move, and setting a custom
+// property instead would restyle every element inside the sheet.
 export function dragTo(offset) {
-    const h = sheetHeight() || 1;
-    const o = Math.max(0, Math.min(offset, h));
-    sheetEl().style.setProperty("--sheet-y", o + "px");
-    backdropEl().style.opacity = String(1 - o / h);
+    const o = Math.max(0, Math.min(offset, dragH));
+    sheetEl().style.transform = "translateY(" + o + "px)";
+    backdropEl().style.opacity = String(1 - o / dragH);
 }
 
 // Hands control back to the stylesheet; the sheet animates from where the
@@ -76,6 +83,6 @@ export function dragEnd() {
     const s = sheetEl(), b = backdropEl();
     s.classList.remove("dragging");
     b.classList.remove("dragging");
-    s.style.removeProperty("--sheet-y");
+    s.style.removeProperty("transform");
     b.style.opacity = "";
 }

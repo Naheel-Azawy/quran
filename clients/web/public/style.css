@@ -714,6 +714,7 @@ input, button, select {
     background: rgba(0, 0, 0, .5);
     opacity: 0;
     transition: opacity .18s ease;
+    will-change: opacity;
 }
 
 #overlay-backdrop.open {
@@ -744,6 +745,9 @@ input, button, select {
     transform:  translate(-50%, -50%) scale(.96);
     transition: opacity .2s ease, transform .22s cubic-bezier(.2, .8, .2, 1),
                 background-color .25s ease, border-color .25s ease;
+    /* Own compositor layer from the first frame: without the hint the layer
+       (shadow, rounded clip and all) is painted when the animation starts. */
+    will-change: transform, opacity;
 }
 
 #sheet.open {
@@ -991,6 +995,21 @@ input, button, select {
     padding:    0;
     overflow-y: auto;
     list-style: none;
+}
+
+/* Rows outside the visible part of the list are not laid out or painted. The
+   index has 144 rows, and opening it measured the whole list on the main
+   thread, which stalled the first frames of the panel's animation. The
+   intrinsic sizes are the rows' content heights (the padding and border come on top), in em; `auto` replaces them by
+   the measured height once a row has been shown. */
+.sura-item {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 3.5em;
+}
+
+.juzu-item {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 1.175em;
 }
 
 .sura-item {
