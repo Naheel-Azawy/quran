@@ -23,6 +23,9 @@ def cov(glyphs, order):
 
 def build(rules, orig=None):
     f = TTFont(orig or ORIG)
+    import glyphs
+    rules = dict(rules)
+    rules["marks"] = list(rules.get("marks", [])) + glyphs.add_spaced_alefs(f)
     order = f.getGlyphOrder()
     gpos = f["GPOS"].table
     lookups = gpos.LookupList.Lookup
@@ -92,7 +95,6 @@ def build(rules, orig=None):
     kern = rules.get("kern")
     if kern and kern.get("pairs"):
         add_kern(f, gpos, order, kern, add)
-    import glyphs
     glyphs.apply(f)
     return f
 

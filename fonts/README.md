@@ -87,3 +87,14 @@ The original is 460 KB and the patched font 508 KB. The shipped `me_quran.woff2`
 - Glyph names are dropped, and the output is woff2.
 - Check: 45,303 distinct words of the text files plus digit and brace samples shape identically in the patched and the slim font (glyph outlines, advances and offsets compared with HarfBuzz).
 - Limit: a character that is in none of those sources is no longer in the font. Add it to `EXTRA` in `slim.py` and rebuild.
+
+## Dagger alef beside the letter (glyphs.add_spaced_alefs)
+
+فَٱدَّٰرَٰٔۡتُمۡ (2:72) is the only word of the text with a dagger alef followed by a hamza above (U+0670, U+0654). Stacked above the reh, the two marks collide in every font tried. Printed mushafs draw the alef as a letter: a half-height alef after the reh that carries the hamza and the sukun, and a dagger alef standing after the doubled dal.
+
+`add_spaced_alefs` adds two spacing glyphs, `uni0670.mid` (outline of `arabicalef`, 884 units high, advance 500) and `uni0670.tall` (outline of `uni0670`, 750 units high, advance 330), and a GSUB chain rule in `calt` that swaps U+0670 for them:
+
+- `uni0670.mid`: when a non-joining letter (alef, dal, thal, reh, zain, waw, isolated or final form) carries a hamza above, optionally a short vowel and a sukun, and then the dagger alef. HarfBuzz orders these marks as hamza, vowel, sukun, dagger alef, so the alef comes last and is placed to the left of the letter, with room of its own. The hamza, the sukun and a vowel keep their anchors over the letter, so GPOS rules (`MID_MOVES`) carry them across to the alef; the vowel travels with the hamza (mark attachment) and is moved back.
+- `uni0670.tall`: only for the dal of 2:72 (dal, shadda, fatha, dagger alef, followed by reh and hamza).
+
+Measured against the reference screenshot (about 63 font units per pixel): alef heights, positions and the gap to the neighbouring letters were taken from it. Only the 2:72 word was tested: of the 21,186 distinct words, this is the only one whose shaping differs from the build without this step. The rules for other base letters, vowels and the sukun are generated but never fire in the text.

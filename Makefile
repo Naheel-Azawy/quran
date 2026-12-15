@@ -1,6 +1,6 @@
 PREFIX    = /usr/local
 BINPREFIX = $(DESTDIR)$(PREFIX)/bin
-VERSION   = 0.0.10
+VERSION   = 0.0.11
 SERVER    = me@naheel.xyz
 
 all: tty web
