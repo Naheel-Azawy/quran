@@ -1,10 +1,9 @@
 import { suraNames, stepAya, pageOfSuraAya, firstAyaOfPage } from "../engine/quran-index.js";
-import { toArabicDigits } from "../lib/text-utils.js";
 import { ensureServerConsent } from "./consent.js";
 import { storage, getAndroidBridge, nativeFilePath } from "../lib/native-bridge.js";
 import { getPlan, peekLocalPlan, ayaAtMs, startSeconds, endSeconds, mp3Of } from "./audio-sura.js";
 import { createAudioSlot } from "./audio-slot.js";
-import { t } from "./strings.js";
+import { t, localizeNumber } from "./strings.js";
 import { analyzeSilence, silenceInfo } from "./silence.js";
 import { closeAllPanels } from "./panels.js";
 import { ayaRef } from "../engine/render.js";
@@ -211,7 +210,7 @@ export function updateAudioUI() {
     const playing = audioState.sura != null && !activeAudio().paused;
 
     const nowPlayingLabel = audioState.sura != null
-        ? `${suraNames[audioState.sura]} ${toArabicDigits(audioState.aya + 1)}`
+        ? `${suraNames[audioState.sura]} ${localizeNumber(audioState.aya + 1)}`
         : t("audio.nowPlaying.idle");
     const playLabel = playing ? t("audio.action.pause") : t("audio.action.play");
 
@@ -269,7 +268,7 @@ export function updateMiniPlayer(playing, label) {
 
     if (playing === undefined) playing = !activeAudio().paused;
     if (label === undefined) {
-        label = `${suraNames[audioState.sura]} ${toArabicDigits(audioState.aya + 1)}`;
+        label = `${suraNames[audioState.sura]} ${localizeNumber(audioState.aya + 1)}`;
     }
 
     const playBtn = document.getElementById("btn-mini-playpause");

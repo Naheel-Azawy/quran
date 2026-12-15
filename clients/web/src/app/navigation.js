@@ -1,7 +1,7 @@
 import { morph } from "./sheet.js";
 import { ayaRef } from "../engine/render.js";
 import { TOTAL_PAGES, TOTAL_SURAS, suraNames, suraAyaCount, suraOfPage, indexEntries, firstPageOfSura, pageOfSuraAya } from "../engine/quran-index.js";
-import { toArabicDigits, fromArabicDigits } from "../lib/text-utils.js";
+import { fromArabicDigits } from "../lib/text-utils.js";
 import { closeAllPanels } from "./panels.js";
 import { t, localizeNumber } from "./strings.js";
 
@@ -43,7 +43,7 @@ export function gotoPageInput() {
 }
 
 export function syncStatus(page, nav) {
-    pageInput.value  = toArabicDigits(page + 1);
+    pageInput.value  = localizeNumber(page + 1);
     pageSlider.value = page + 1;
     suraNameEl.textContent = suraNames[suraOfPage[page]] || "";
     highlightActiveSura(suraOfPage[page]);
@@ -70,7 +70,7 @@ function suraListItem(entry) {
 
     const badge = document.createElement("span");
     badge.className = "sura-badge";
-    badge.textContent = toArabicDigits(s + 1);
+    badge.textContent = localizeNumber(s + 1);
 
     const info = document.createElement("span");
     info.className = "sura-info";
@@ -213,7 +213,7 @@ function suraResultItem(sura) {
 
     const badge = document.createElement("span");
     badge.className = "sura-badge";
-    badge.textContent = toArabicDigits(sura + 1);
+    badge.textContent = localizeNumber(sura + 1);
 
     const info = document.createElement("span");
     info.className = "sura-info";
@@ -388,7 +388,7 @@ export function bindNavigationUI() {
 
     // Dragging only previews the number; the page turns on release, so a
     // long drag doesn't render hundreds of pages on the way.
-    pageSlider.addEventListener("input", () => { pageInput.value = toArabicDigits(pageSlider.value); });
+    pageSlider.addEventListener("input", () => { pageInput.value = localizeNumber(pageSlider.value); });
     pageSlider.addEventListener("change", () => vp.goto(Number(pageSlider.value) - 1));
 
     btnPrev.addEventListener("click", () => vp.prev());

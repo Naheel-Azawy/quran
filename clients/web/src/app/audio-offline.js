@@ -20,8 +20,7 @@ import { fetchPlan, dirOf, mp3Of, planOf, serializePlan, forgetPlans } from "./a
 import { SERVERS } from "./audio.js";
 import { ensureServerConsent, askChoice } from "./consent.js";
 import { suraNames } from "../engine/quran-index.js";
-import { toArabicDigits } from "../lib/text-utils.js";
-import { t } from "./strings.js";
+import { t, localizeNumber } from "./strings.js";
 import { makeProgressBar, startActivity, updateActivity, endActivity } from "./activity.js";
 
 const SURAH_COUNT = 114;
@@ -182,7 +181,7 @@ function suraRow(code, sura) {
     info.className = "book-info";
     const name = document.createElement("span");
     name.className = "book-name";
-    name.textContent = `${toArabicDigits(sura + 1)}. ${suraNames[sura]}`;
+    name.textContent = `${localizeNumber(sura + 1)}. ${suraNames[sura]}`;
     info.append(name);
     const actions = document.createElement("div");
     actions.className = "book-actions";

@@ -13,10 +13,9 @@ import { bindSheetGestures } from "./sheet-gesture.js";
 import { morph } from "./sheet.js";
 import * as bookmarks from "./bookmarks.js";
 import { initTips, showTips, isTipsOpen } from "./tips.js";
-import { toArabicDigits } from "../lib/text-utils.js";
 import { initConsentDialog } from "./consent.js";
 import { storage } from "../lib/native-bridge.js";
-import { t, applyDocumentLanguage, applyTranslations } from "./strings.js";
+import { t, localizeNumber, applyDocumentLanguage, applyTranslations } from "./strings.js";
 import * as audio from "./audio.js";
 import * as tafsir from "./tafsir.js";
 import { initTafsirOffline } from "./tafsir-offline.js";
@@ -109,7 +108,7 @@ function updateAyaPanelContent() {
         document.getElementById("aya-text").textContent =
             engineRef.ayaText(sura, aya, globalThis.simple);
         document.getElementById("aya-nav-label").textContent =
-            `${toArabicDigits(aya + 1)} / ${toArabicDigits(suraAyaCount[sura] || 0)}`;
+            `${localizeNumber(aya + 1)} / ${localizeNumber(suraAyaCount[sura] || 0)}`;
 
         tafsir.updateAyaEditionFieldLabel();
         bookmarks.syncBookmarkButton(ayaShown);
@@ -197,7 +196,7 @@ async function main() {
         keyboardGuard: () => isTipsOpen()
             || !!document.querySelector(".overlay-panel:not([hidden])")
             || (document.activeElement && ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)),
-        scrubLabel:   page => ({ title: toArabicDigits(page + 1), subtitle: suraNames[suraOfPage[page]] || "" }),
+        scrubLabel:   page => ({ title: localizeNumber(page + 1), subtitle: suraNames[suraOfPage[page]] || "" }),
         pageRenderer: index => {
             const div = render(engine, index, globalThis.simple);
             requestAnimationFrame(() => {

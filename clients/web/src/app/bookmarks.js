@@ -6,7 +6,6 @@ import { injectIcons } from "./icons.js";
 import { ayaRef } from "../engine/render.js";
 import { storage } from "../lib/native-bridge.js";
 import { t } from "./strings.js";
-import { toArabicDigits } from "../lib/text-utils.js";
 import { suraNames, pageOfSuraAya } from "../engine/quran-index.js";
 import { closeAllPanels } from "./panels.js";
 import { blinkAya } from "./navigation.js";

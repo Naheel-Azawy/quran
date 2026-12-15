@@ -472,10 +472,12 @@ export function t(key, vars) {
     return str;
 }
 
-// Renders a number for the reader. Arabic-Indic digits in every UI language,
-// the same as the page and aya numbers (see toArabicDigits in text-utils.js).
+// Renders a number in the menus and panels: Arabic-Indic digits when the UI
+// language is Arabic, ordinary digits otherwise. The Quran text itself (page
+// header, aya markers) keeps Arabic-Indic digits in every language; that is
+// render.js, which calls toArabicDigits directly.
 export function localizeNumber(n) {
-    return toArabicDigits(n);
+    return currentLang === "ar" ? toArabicDigits(n) : String(n);
 }
 
 // Applies data-i18n[-attr]="key" markup anywhere under `root`:
