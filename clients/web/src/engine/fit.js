@@ -234,21 +234,51 @@ export function calibratePage(pageEl) {
 
 // Run once the page is in the document, at its real font size. Any line whose
 // content is still wider than its box is squeezed to fit, however it got that
-// way. Reads first, writes after, so it forces a single layout.
+// way, and a squeeze that is no longer needed is taken off. Reads first,
+// writes after, so it forces a single layout.
+//
+// This includes the lines fitPage already squeezed. Their squeeze was worked
+// out from widths measured at 100 px, and a platform that draws the text a few
+// per cent wider at the real size (glyph advances rounded to whole pixels, a
+// different font build) leaves them wider than their box: the end of the line
+// is cut off. calibratePage cannot help there, it only has word spacing to
+// give, so these lines are measured again here, as drawn.
+//
+// The squeeze may go beyond layout.maxSqueeze, which limits what is planned
+// from the measurements, up to layout.maxSqueezeHard: a line that is narrower
+// than it should be reads better than one with its last words missing.
 export function verifyPage(pageEl) {
     const checks = [];
-    for (const ln of pageEl.querySelectorAll(".ln:not(.ln-sq)")) {
+    for (const ln of pageEl.querySelectorAll(".ln:not(.ln-c)")) {
         const range = document.createRange();
         range.selectNodeContents(ln);
-        checks.push([ln, ln.clientWidth, range.getBoundingClientRect().width]);
+        const cur = parseScaleX(ln.style.transform);
+        // the width the line has before any transform: a squeezed line is
+        // measured through its transform
+        checks.push([ln, cur, ln.clientWidth, range.getBoundingClientRect().width / cur]);
     }
-    for (const [ln, box, content] of checks) {
-        if (box <= 0 || content <= box * 1.002 + 0.5) continue;
-        const scale = Math.max(box / content, 1 - layout.maxSqueeze);
-        ln.classList.add("ln-sq");
-        ln.style.transform = `scaleX(${scale.toFixed(4)})`;
+    for (const [ln, cur, box, content] of checks) {
+        if (box <= 0) continue;
+        const over = content > box * 1.002 + 0.5;
+        const scale = over ? Math.max(box / content, 1 - layout.maxSqueezeHard) : 1;
+        // the planned squeeze is kept while it still fits and is within a
+        // per cent of what is needed (it leaves fitSlackEm, this does not)
+        if (Math.abs(scale - cur) < 0.01 && content * cur <= box * 1.002 + 0.5) continue;
+        if (scale >= 1) {
+            ln.classList.remove("ln-sq");
+            ln.style.transform = "";
+        } else {
+            ln.classList.add("ln-sq");
+            ln.style.transform = `scaleX(${scale.toFixed(4)})`;
+        }
         if (layout.debug) {
-            console.log(`[fit] verify: line over by ${(content - box).toFixed(2)} px, scaled ${scale.toFixed(4)}`);
+            console.log(`[fit] verify: line ${over ? "over by " + (content - box).toFixed(2) + " px" : "fits"}, `
+                + `scale ${cur.toFixed(4)} -> ${scale.toFixed(4)}`);
         }
     }
+}
+
+function parseScaleX(transform) {
+    const m = /scaleX\(([\d.]+)\)/.exec(transform || "");
+    return m ? Number(m[1]) || 1 : 1;
 }

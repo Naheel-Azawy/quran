@@ -133,8 +133,11 @@ the font is proportional, `fit.js` measures candidate lines in a hidden
 probe (100 px font, results in em), chooses a tatweel count within a
 tatweel budget, and sets the remainder as exact per-line `word-spacing`.
 A line wider than the page even unstretched is squeezed with
-`transform: scaleX` (limited by `maxSqueeze`). After insertion into the DOM,
-`verifyPage` re-checks real overflow at the real font size. Every line is a
+`transform: scaleX` (planned squeeze limited by `maxSqueeze`). After insertion
+into the DOM, `verifyPage` measures every line again at the real font size,
+the already squeezed ones included, and squeezes (up to `maxSqueezeHard`) or
+relaxes it, so a platform that draws the text wider than the probe measured
+does not cut off the end of a line. Every line is a
 block `<span class="ln">`; an aya spanning several lines is several
 fragments sharing `data-sura`/`data-aya` (hover, blink and playback
 highlighting apply to all fragments).
@@ -148,6 +151,7 @@ then local storage key `quran-layout`, then defaults.
 |---|---|
 | `?em=27.9` | `pageTextEm` (27.9 needs no squeeze at all; 26.5 squeezes at most a few lines by under 5%) |
 | `squeeze=` | `maxSqueeze` |
+| `hard=` | `maxSqueezeHard`, the most `verifyPage` may squeeze a line that would otherwise be cut off (default 0.25) |
 | `slack=` | `fitSlackEm` |
 | `tatweel=` | `maxTatweelPerSlot` |
 | `share=` | `tatweelShare` |

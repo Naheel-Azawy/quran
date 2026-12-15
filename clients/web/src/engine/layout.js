@@ -8,7 +8,7 @@
 //
 // Every value can be changed without rebuilding, to compare settings:
 //
-//   - in the address bar:  ?em=27.9&squeeze=0.05&slack=0.1&tatweel=3&share=0.8&pad=1&narrow=0&fitdebug=1
+//   - in the address bar:  ?em=27.9&squeeze=0.05&hard=0.25&slack=0.1&tatweel=3&share=0.8&pad=1&narrow=0&fitdebug=1
 //   - from the console (also on Android through chrome://inspect), which stores
 //     the values and reloads:  quranLayout.set({ pageTextEm: 27.9 })
 //     and  quranLayout.reset()  to go back to the defaults.
@@ -26,6 +26,12 @@ const DEFAULTS = {
     // Largest horizontal squeeze applied to a line that is still too wide, as
     // a fraction (0.05 = 5%). A line needing more overflows by the rest.
     maxSqueeze: 0.05,
+
+    // Largest squeeze verifyPage may apply to a line that is wider at its real
+    // size than it was measured to be (see fit.js). Only lines that would
+    // otherwise be cut off get this far; maxSqueeze still limits the squeeze
+    // planned from the measurements.
+    maxSqueezeHard: 0.25,
 
     // Room left unfilled by tatweel and the exact word spacing, in em. Small
     // differences between the measuring and the final rendering (glyph advances
@@ -69,6 +75,7 @@ const STORAGE_KEY = "quran-layout";
 const LIMITS = {
     pageTextEm:        [15, 40],
     maxSqueeze:        [0, 0.3],
+    maxSqueezeHard:    [0, 0.4],
     fitSlackEm:        [0, 1],
     maxTatweelPerSlot: [1, 12],
     tatweelShare:      [0, 1],
@@ -107,6 +114,7 @@ function readQuery() {
         return sanitize({
             pageTextEm:        q.get("em"),
             maxSqueeze:        q.get("squeeze"),
+            maxSqueezeHard:    q.get("hard"),
             fitSlackEm:        q.get("slack"),
             maxTatweelPerSlot: q.get("tatweel"),
             tatweelShare:      q.get("share"),
