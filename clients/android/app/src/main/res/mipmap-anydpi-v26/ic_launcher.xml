@@ -3,7 +3,7 @@
      API 26+ launcher icon. background/foreground are drawn as separate
      layers so the OS can mask/animate them (round icons, themed icons,
      etc.) - ic_launcher_foreground.xml is generated at build time from
-     public/res/ic_base.svg (see the clients/android/android.mk's ANDROID
+     icons/ic_base.svg (see the clients/android/android.mk's ANDROID
      section); the background is just a flat color rather than a second
      drawable since the icon art itself has no background of its own.
 

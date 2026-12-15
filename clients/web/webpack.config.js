@@ -101,7 +101,8 @@ function run(cmd, args) {
 // it didn't put there itself.
 const BUILD_WEB_DIR = path.resolve(__dirname, "../../build/web");
 
-// Renders any missing icon PNGs from ic_base.svg (via ImageMagick) and
+// Renders the icon PNGs from icons/ic_base.svg (via ImageMagick; missing or
+// older than the SVG) and
 // writes manifest.webmanifest into BUILD_WEB_DIR.
 class PwaManifestPlugin {
     apply(compiler) {
@@ -109,7 +110,7 @@ class PwaManifestPlugin {
     }
 
     write() {
-        const ic_base  = path.resolve(__dirname, "public/res/ic_base.svg");
+        const ic_base  = path.resolve(__dirname, "../../icons/ic_base.svg");
         const sizes    = [32, 96, 128, 192, 256, 384, 512];
         const maskable = 512;
 
@@ -125,8 +126,11 @@ class PwaManifestPlugin {
 
         for (const ic of icons) {
             const out = path.join(BUILD_WEB_DIR, ic.src);
-            if (fs.existsSync(out)) continue;
-            run("magick", [ic_base, "-scale", ic.sizes, out]);
+            // rendered again whenever icons/ic_base.svg is newer than the PNG
+            if (fs.existsSync(out) && fs.statSync(out).mtimeMs >= fs.statSync(ic_base).mtimeMs) continue;
+            // rasterised at 4x its own size, then scaled down, so the large
+            // icons are not upscaled from a small bitmap
+            run("magick", ["-background", "none", "-density", "384", ic_base, "-resize", ic.sizes, out]);
         }
 
         icons.push({
@@ -140,7 +144,7 @@ class PwaManifestPlugin {
             display:          "standalone",
             start_url:        ".",
             description:      "The holy Quran, by Naheel",
-            background_color: "black",
+            background_color: "#1A1A1A",   // same as the icon (icons/ic_base.svg)
             screenshots: [
                 {
                     src: "res/screenshot.png",
@@ -193,10 +197,8 @@ module.exports = {
                 {
                     from: "public/res",
                     to: "res",
-                    // ic_base.svg is a build *input* (see PwaManifestPlugin),
-                    // not a shipped asset -- everything else under
-                    // public/res still copies through as-is.
-                    globOptions: { ignore: ["**/ic_base.svg"] },
+                    // the icon source lives in icons/ at the project root (a build
+                    // input, see PwaManifestPlugin), not under public/.
                 },
                 {
                     // the about text, shared with the command line and the

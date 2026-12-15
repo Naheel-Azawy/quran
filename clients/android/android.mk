@@ -8,10 +8,10 @@
 # `apt install librsvg2-bin`; macOS: `brew install librsvg`). Swap the
 # recipes below for ImageMagick (`convert -background ...`) or another
 # renderer if you'd rather not depend on it.
-ICON_SVG        = clients/web/public/res/ic_base.svg
-ICON_BG         = black
+ICON_SVG        = icons/ic_base.svg
+ICON_BG         = \#1A1A1A
 # Same color as above, in the #rrggbb form Android XML needs (keep in sync).
-ICON_BG_HEX     = \#000000
+ICON_BG_HEX     = \#1A1A1A
 RSVG_CONVERT   ?= rsvg-convert
 
 # Thin native wrapper (WebView + a JavascriptInterface bridge, see
@@ -119,7 +119,7 @@ $(S2V_STAMP):
 #     define it, since the adaptive icon references @color/ic_launcher_background.
 # With ANDROID_PNG_ICONS=1 flat PNGs are rendered per density instead, and the
 # checked-in adaptive icon is dropped.
-$(ANDROID_OUT)/res-merged/.stamp: $(ANDROID_RES) $(ICON_SVG) \
+$(ANDROID_OUT)/res-merged/.stamp: $(ANDROID_RES) $(ICON_SVG) clients/android/android.mk \
 		clients/android/scripts/gen-legacy-icon.js clients/android/scripts/svg-to-vector.js \
 		$(if $(filter 1,$(ANDROID_PNG_ICONS)),,$(S2V_STAMP))
 	rm -rf $(ANDROID_OUT)/res-merged

@@ -34,8 +34,10 @@ clients/web/node_modules: clients/web/package.json $(wildcard clients/web/packag
 # whatever), that would otherwise make the source look newer than the
 # target on the very next invocation and force an endless rebuild; the
 # stamp can't lose that race since it's always written last.
+# icons/ic_base.svg is listed because webpack renders the icon PNGs and the
+# manifest from it (PwaManifestPlugin), again whenever the SVG is newer.
 build/web/.stamp: build/web/quran.wasm build/.version \
-		clients/web/node_modules clients/web/webpack.config.js \
+		clients/web/node_modules clients/web/webpack.config.js icons/ic_base.svg \
 		$(shell find clients/web/src clients/web/public about -type f)
 	cd clients/web && QURAN_VERSION=$(VERSION) npm run build
 	touch $@
