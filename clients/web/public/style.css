@@ -6,7 +6,7 @@
     --fg:       white;
     --fg2:      #666;
     --line:     #4b4b4b;   /* outlines of controls, panels and the page */
-    --radius:   .5em;
+    --radius:   .75em;     /* medium shape: fields, cards */
     --accent:   #b5a642;
 
     --header:        var(--accent);
@@ -2172,4 +2172,337 @@ html {
 @media (prefers-reduced-motion: reduce) {
     .menu-audio-strip .audio-playpause.is-playing { animation: none; }
     .pbar.indeterminate > span { animation-duration: 2.4s; }
+}
+
+
+/* ==========================================================================
+   Material 3 layer
+   Colours of the three themes are unchanged (pure black, pure white, paper
+   yellow stay the reader's background). This layer only adds tonal surfaces
+   derived from the theme colours, M3 shapes, state layers and elevation, and
+   comes last so that it wins over the component rules above.
+   ========================================================================== */
+
+body {
+    --ease:      cubic-bezier(.2, 0, 0, 1);
+    --r-sm:      8px;
+    --r-md:      12px;
+    --r-lg:      16px;
+    --r-xl:      28px;
+    --r-full:    999px;
+
+    /* surface tones: the background with a little of the accent mixed in */
+    --s1:        color-mix(in srgb, var(--accent)  3%, var(--bg));
+    --s2:        color-mix(in srgb, var(--accent)  6%, var(--bg));
+    --s3:        color-mix(in srgb, var(--accent)  9%, var(--bg));
+    --container: color-mix(in srgb, var(--accent) 18%, var(--bg));   /* selected rows */
+    --bg2:       color-mix(in srgb, var(--fg) 8%,  var(--bg));       /* hover, tracks */
+    --divider:   color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --outline:   color-mix(in srgb, var(--fg) 38%, var(--bg));
+    --hover:     color-mix(in srgb, var(--fg)  8%, transparent);
+    --press:     color-mix(in srgb, var(--fg) 12%, transparent);
+
+    --elev-1:    0 1px 2px rgba(0,0,0,.30), 0 1px 3px 1px rgba(0,0,0,.15);
+    --elev-2:    0 1px 2px rgba(0,0,0,.30), 0 2px 6px 2px rgba(0,0,0,.15);
+    --elev-3:    0 4px 8px 3px rgba(0,0,0,.15), 0 1px 3px rgba(0,0,0,.30);
+
+    font-family: Roboto, "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+    letter-spacing: .01em;
+}
+
+body.light  { --elev-1: 0 1px 2px rgba(0,0,0,.20), 0 1px 3px 1px rgba(0,0,0,.10);
+              --elev-2: 0 1px 2px rgba(0,0,0,.20), 0 2px 6px 2px rgba(0,0,0,.10);
+              --elev-3: 0 4px 8px 3px rgba(0,0,0,.10), 0 1px 3px rgba(0,0,0,.20); }
+body.yellow { --elev-1: 0 1px 2px rgba(60,40,0,.25), 0 1px 3px 1px rgba(60,40,0,.12);
+              --elev-2: 0 1px 2px rgba(60,40,0,.25), 0 2px 6px 2px rgba(60,40,0,.12);
+              --elev-3: 0 4px 8px 3px rgba(60,40,0,.12), 0 1px 3px rgba(60,40,0,.25); }
+
+/* ---- fields: outlined text fields ---- */
+input, select {
+    border-color:  var(--outline);
+    border-radius: var(--r-md);
+    background:    transparent;
+    transition:    border-color .2s var(--ease), box-shadow .2s var(--ease),
+                   background-color .25s ease, color .25s ease;
+}
+input:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow:   inset 0 0 0 1px var(--accent);
+}
+input::placeholder { color: var(--fg2); opacity: 1; }
+.panel-header input,
+.panel-subheader input {
+    border-radius: var(--r-full);
+    padding-inline: 1em;
+    background:    var(--bg2);
+    border-color:  transparent;
+}
+.panel-header input:focus,
+.panel-subheader input:focus { background: transparent; border-color: var(--accent); }
+
+button:focus-visible, .link-btn:focus-visible, [tabindex]:focus-visible {
+    box-shadow: 0 0 0 2px var(--accent);
+}
+.icon-btn:focus-visible { box-shadow: none; background: var(--press); }
+
+/* ---- floating controls: tonal surface + elevation, no outline ---- */
+.nav-btn, .fab-menu {
+    background:   var(--s3);
+    border:       none;
+    box-shadow:   var(--elev-2);
+    opacity:      .92;
+    transition:   opacity .2s var(--ease), transform .2s var(--ease),
+                  box-shadow .2s var(--ease), background-color .25s ease, color .15s ease;
+}
+@media (hover: hover) {
+    .nav-btn:hover  { box-shadow: var(--elev-3); }
+    .fab-menu:hover { box-shadow: var(--elev-3); }
+}
+.fab-menu:active { background: var(--s3); }
+.fab-menu.audio-active { box-shadow: 0 0 0 2px var(--accent), var(--elev-2); }
+
+.mini-player {
+    background:   var(--s3);
+    border:       none;
+    box-shadow:   var(--elev-2);
+    padding:      .2em;
+}
+.mini-player .audio-playpause { background: var(--accent); color: var(--bg); }
+
+/* ---- sheet and dialogs: large rounded surfaces ---- */
+#overlay-backdrop { background: rgba(0, 0, 0, .4); }
+
+#sheet {
+    background:    var(--s2);
+    border:        none;
+    border-radius: var(--r-xl);
+    box-shadow:    var(--elev-3);
+}
+
+.consent-backdrop { background: rgba(0, 0, 0, .4); }
+.consent-dialog {
+    background:    var(--s3);
+    border:        none;
+    border-radius: var(--r-xl);
+    box-shadow:    var(--elev-3);
+}
+.consent-actions { border-top: none; padding: .4em 1em 1em; }
+.consent-body    { padding: 1.4em 1.4em 1em; }
+
+.tips        { background: rgba(0, 0, 0, .4); }
+.tips-card {
+    background:    var(--s3);
+    border:        none;
+    border-radius: var(--r-xl);
+    box-shadow:    var(--elev-3);
+    padding:       1.4em;
+}
+
+.audio-toast {
+    background:    var(--fg);
+    color:         var(--bg);
+    border-radius: var(--r-sm);
+    box-shadow:    var(--elev-3);
+}
+.activity-label {
+    background: var(--s3);
+    box-shadow: var(--elev-1);
+}
+
+/* ---- headers, dividers ---- */
+.panel-header { padding: .5em .6em; border-bottom: none; }
+.panel-header h2 { font-weight: 500; font-size: 1.15em; }
+.panel-subheader { border-bottom: none; }
+
+.menu-section, .menu-tiles, .sura-item, .juzu-item, .result-item, .edition-item,
+.setting-group, .audio-controls, .aya-nav, .aya-actions, .aya-edition-row,
+.bookmark-item, .tafsir-divider, .consent-actions {
+    border-color: var(--divider);
+}
+.edition-section-header {
+    background:    var(--s2);
+    border-bottom: none;
+    letter-spacing: .04em;
+}
+.group-title { letter-spacing: .04em; }
+.setting-group { padding-block: .7em; }
+
+/* ---- buttons ---- */
+.btn-primary, .btn-secondary, .btn-danger {
+    border-radius:  var(--r-full);
+    font-weight:    500;
+    letter-spacing: .02em;
+    transition:     background-color .2s var(--ease), box-shadow .2s var(--ease),
+                    filter .15s ease, transform .1s ease;
+}
+.btn-primary   { padding: .65em 1.6em; box-shadow: none; }
+@media (hover: hover) {
+    .btn-primary:hover { box-shadow: var(--elev-1); filter: brightness(1.06); }
+}
+.btn-secondary { padding: .65em 1.4em; border-color: var(--outline); color: var(--fg); }
+.btn-danger    { padding: .55em 1.2em; border-color: color-mix(in srgb, #c0392b 60%, var(--bg)); }
+.link-btn {
+    border-radius: var(--r-full);
+    padding:       .4em .8em;
+    font-weight:   500;
+    transition:    background-color .2s var(--ease);
+}
+@media (hover: hover) {
+    .link-btn:hover { text-decoration: none; background: color-mix(in srgb, var(--accent) 14%, transparent); }
+}
+.link-btn:active { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+
+.icon-btn {
+    border:        none;
+    border-radius: 50%;
+    transition:    background-color .2s var(--ease), color .15s ease, opacity .15s ease;
+}
+@media (hover: hover) {
+    .icon-btn:hover { background: var(--hover); }
+}
+.icon-btn:active { background: var(--press); transform: none; }
+.audio-playpause, .audio-playpause:hover { background: var(--accent); }
+.audio-playpause:active { background: var(--accent); filter: brightness(.92); }
+.menu-audio-strip .audio-playpause.is-playing { animation: play-pulse 2.2s ease-in-out infinite; }
+
+/* ---- fields that open pickers ---- */
+.edition-field {
+    border-color:  var(--outline);
+    border-radius: var(--r-md);
+    padding:       .6em .8em;
+    background:    transparent;
+}
+@media (hover: hover) {
+    .edition-field:hover { background: var(--hover); }
+}
+.setting-group select { border-radius: var(--r-md); padding: .55em .7em; }
+
+/* ---- tiles and action buttons: tonal cards ---- */
+.menu-tile-icon, .act-icon { height: 1.5em; align-items: center; }
+.menu-tile, .act-btn {
+    background:    var(--s3);
+    border:        none;
+    border-radius: var(--r-lg);
+    transition:    background-color .2s var(--ease), transform .1s ease;
+}
+.menu-tile { padding: .8em .3em; }
+.act-btn   { padding: .6em .2em; }
+@media (hover: hover) {
+    .menu-tile:hover, .act-btn:hover { background: color-mix(in srgb, var(--fg) 8%, var(--s3)); }
+}
+.act-btn.active {
+    background: var(--container);
+    border:     none;
+    color:      var(--fg);
+}
+.act-btn.active .act-icon { color: var(--accent); }
+
+/* ---- lists: tonal selection, state layers ---- */
+.sura-item.active, .edition-item.active {
+    background: var(--container);
+    color:      var(--fg);
+}
+@media (hover: hover) {
+    .sura-item.active:hover, .edition-item.active:hover { background: var(--container); }
+}
+.sura-badge {
+    border:     none;
+    background: var(--bg2);
+    font-weight: 500;
+}
+.sura-item.active .sura-badge { background: var(--accent); color: var(--bg); }
+.edition-item-badge { border-color: color-mix(in srgb, var(--accent) 55%, var(--bg)); }
+.edition-item.active .edition-item-badge { color: var(--accent); }
+.juzu-item { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.book-subrow { background: var(--s3); }
+.bookmark-main:hover { background: var(--hover); }
+
+/* ---- switch (M3): outlined track off, filled track on, thumb grows ---- */
+.switch-track {
+    width:      2.7em;
+    height:     1.55em;
+    border-radius: var(--r-full);
+    background: var(--s3);
+    box-shadow: inset 0 0 0 2px var(--outline);
+    transition: background-color .2s var(--ease), box-shadow .2s var(--ease);
+}
+.switch-thumb {
+    top:        .3em;
+    right:      auto;
+    inset-inline-start: .3em;     /* off = start side: left in LTR, right in RTL */
+    width:      .95em;
+    height:     .95em;
+    background: var(--outline);
+    transition: all .2s var(--ease);
+}
+.switch input:checked + .switch-track {
+    background: var(--accent);
+    box-shadow: none;
+}
+.switch input:checked + .switch-track .switch-thumb {
+    top:        .175em;
+    width:      1.2em;
+    height:     1.2em;
+    right:      auto;
+    inset-inline-start: calc(100% - 1.4em);
+    background: var(--bg);
+}
+
+/* ---- theme swatches ---- */
+.swatch-white { border-color: var(--outline); }
+.swatch.active { box-shadow: 0 0 0 2px var(--s2), 0 0 0 4px var(--accent); border-color: transparent; }
+
+/* ---- slider, progress, scrollbars ---- */
+#page-slider { accent-color: var(--accent); }
+.pbar { height: 4px; border-radius: var(--r-full); }
+::-webkit-scrollbar          { width: .4em; height: .4em; }
+::-webkit-scrollbar-track    { background: transparent; }
+::-webkit-scrollbar-thumb    { background: color-mix(in srgb, var(--fg) 28%, transparent); }
+@media (hover: hover) {
+    ::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--fg) 50%, transparent); }
+}
+
+/* ---- sheet mode (phones): bottom sheet with rounded top corners ---- */
+@media (max-aspect-ratio: 7/10), (max-width: 700px) and (orientation: portrait) {
+    #sheet         { border-radius: var(--r-xl) var(--r-xl) 0 0; }
+    .fab-menu {
+        background: transparent;
+        box-shadow: none;
+        border-radius: 0;
+    }
+    .fab-menu:hover, .fab-menu:active { box-shadow: none; background: transparent; }
+    .fab-menu.audio-active { box-shadow: none; }
+    .consent-dialog { border-radius: var(--r-xl) var(--r-xl) 0 0; }
+}
+@media (max-width: 480px) {
+    .consent-dialog { border-radius: var(--r-xl) var(--r-xl) 0 0; }
+}
+
+/* ---- black theme: shadows vanish on pure black, so the surfaces get lighter
+   tones (M3 dark surface containers) and a hairline outline instead ---- */
+body:not(.light):not(.yellow) {
+    --s1:        color-mix(in srgb, var(--fg) 5%,  color-mix(in srgb, var(--accent) 4%, var(--bg)));
+    --s2:        color-mix(in srgb, var(--fg) 9%,  color-mix(in srgb, var(--accent) 5%, var(--bg)));
+    --s3:        color-mix(in srgb, var(--fg) 13%, color-mix(in srgb, var(--accent) 6%, var(--bg)));
+    --bg2:       color-mix(in srgb, var(--fg) 13%, var(--bg));
+    --divider:   color-mix(in srgb, var(--fg) 14%, var(--bg));
+    --container: color-mix(in srgb, var(--accent) 24%, var(--s2));
+    --edge:      0 0 0 1px color-mix(in srgb, var(--fg) 16%, transparent);
+}
+body:not(.light):not(.yellow) #sheet,
+body:not(.light):not(.yellow) .consent-dialog,
+body:not(.light):not(.yellow) .tips-card {
+    box-shadow: var(--edge), var(--elev-3);
+}
+body:not(.light):not(.yellow) .nav-btn,
+body:not(.light):not(.yellow) .fab-menu,
+body:not(.light):not(.yellow) .mini-player {
+    box-shadow: var(--edge), var(--elev-2);
+}
+body:not(.light):not(.yellow) .fab-menu.audio-active { box-shadow: 0 0 0 2px var(--accent), var(--elev-2); }
+body:not(.light):not(.yellow) #overlay-backdrop,
+body:not(.light):not(.yellow) .consent-backdrop { background: rgba(0, 0, 0, .6); }
+@media (max-aspect-ratio: 7/10), (max-width: 700px) and (orientation: portrait) {
+    body:not(.light):not(.yellow) .fab-menu,
+    body:not(.light):not(.yellow) .fab-menu.audio-active { box-shadow: none; }
 }
