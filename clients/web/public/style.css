@@ -2506,3 +2506,29 @@ body:not(.light):not(.yellow) .consent-backdrop { background: rgba(0, 0, 0, .6);
     body:not(.light):not(.yellow) .fab-menu,
     body:not(.light):not(.yellow) .fab-menu.audio-active { box-shadow: none; }
 }
+
+/* ---- search fields: filled, tonal, no outline; the hint is a muted text colour ---- */
+.panel-header input,
+.panel-subheader input {
+    --field:       color-mix(in srgb, var(--accent) 13%, var(--s2));
+    background:    var(--field);
+    border-color:  transparent;
+    color:         var(--fg);
+    caret-color:   var(--accent);
+}
+body:not(.light):not(.yellow) .panel-header input,
+body:not(.light):not(.yellow) .panel-subheader input {
+    --field: color-mix(in srgb, var(--fg) 11%, color-mix(in srgb, var(--accent) 8%, var(--s2)));
+}
+.panel-header input:focus,
+.panel-subheader input:focus {
+    background:    var(--field);
+    border-color:  transparent;
+    box-shadow:    inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.panel-header input::placeholder,
+.panel-subheader input::placeholder,
+input::placeholder {
+    color:   color-mix(in srgb, var(--fg) 55%, var(--bg));
+    opacity: 1;
+}
