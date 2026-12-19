@@ -95,8 +95,69 @@ def build(rules, orig=None):
     kern = rules.get("kern")
     if kern and kern.get("pairs"):
         add_kern(f, gpos, order, kern, add)
+    if rules.get("tatweel"):
+        add_tatweel_centering(f, gpos, order, add, marks, rules["tatweel"])
     glyphs.apply(f)
     return f
+
+
+def add_tatweel_centering(f, gpos, order, add, marks, cfg):
+    """Centre the marks of a letter over the letter and the tatweel that follow it.
+
+    The web justification (and the command line printer) put tatweel after a letter and its marks, so the marks
+    stay on the letter and the stretch has nothing above it.  Here a mark that is followed, in the same
+    cluster, by N tatweel and then by a letter moves half the width of the N tatweel toward them.
+
+    One contextual lookup, a chain subtable per (number of marks left in the cluster j, N):
+        input      a mark
+        lookahead  j marks, N tatweel, a glyph that is neither a mark nor a tatweel
+    The lookahead must end in a letter: tatweel that is followed by marks (the tatweel of the text itself,
+    e.g. رَحْمَـٰنِ) leave the marks of the letter where they are, because the dagger alef already sits on
+    the tatweel.
+
+    cfg: {"max": most tatweel in a row, "marks_after": most marks that can follow the first, "advance": width
+          of the tatweel glyph, "carriers": [...]} (see below)
+    A mark positioned relative to another mark (mark to mark attachment) already moves with it; a rule moving
+    both would move it twice.  cfg["carriers"]: glyph name prefixes of the marks that carry the next mark (the
+    shadda); a mark right after one of them is left alone, unless it is drawn below (cfg["below"], the kasra),
+    which is not attached to it."""
+    tat = f.getBestCmap()[0x640]
+    adv = f["hmtx"][tat][0]
+    skip = set(cfg.get("not_letters", []))  # spacing glyphs that stand for small marks (not a letter the run can end in)
+    others = [g for g in order if g not in set(marks) and g != tat and g not in skip]
+    # marks that sit on the previous mark (mark to mark attachment) travel with it: they are not moved again
+    carriers = [g for g in order if any(g.startswith(p) for p in cfg.get("carriers", []))]
+    not_carrier = [g for g in order if g not in set(carriers)]
+    movers = list(marks)
+    single = {}
+    def single_for(n):
+        if n not in single:
+            st = ot.SinglePos(); st.Format = 1
+            st.Coverage = cov(movers, order)
+            st.ValueFormat = 0x1
+            st.Value = ot.ValueRecord(); st.Value.XPlacement = -(n * adv) // 2
+            lk = ot.Lookup(); lk.LookupType, lk.LookupFlag, lk.SubTable, lk.SubTableCount = 1, 0, [st], 1
+            single[n] = add(lk)
+        return single[n]
+    below = [g for g in marks if any(g.startswith(p) for p in cfg.get("below", []))]
+    subtables = []
+    # (glyph before the mark, marks to move): marks right after a carrier are only moved if they are drawn below
+    for back, inputs in ((not_carrier, movers), (carriers, below)):
+      for j in range(cfg.get("marks_after", 3) + 1):
+        for n in range(1, cfg.get("max", 12) + 1):
+            st = ot.ChainContextPos(); st.Format = 3
+            st.BacktrackGlyphCount, st.BacktrackCoverage = 1, [cov(back, order)]
+            st.InputGlyphCount, st.InputCoverage = 1, [cov(inputs, order)]
+            ahead = [cov(marks, order)] * j + [cov([tat], order)] * n + [cov(others, order)]
+            st.LookAheadGlyphCount, st.LookAheadCoverage = len(ahead), ahead
+            pr = ot.PosLookupRecord(); pr.SequenceIndex, pr.LookupListIndex = 0, single_for(n)
+            st.PosLookupRecord, st.PosCount = [pr], 1
+            subtables.append(st)
+    lk = ot.Lookup(); lk.LookupType, lk.LookupFlag, lk.SubTable, lk.SubTableCount = 8, 0, subtables, len(subtables)
+    chain_id = add(lk)
+    mkmk = [fr for fr in gpos.FeatureList.FeatureRecord if fr.FeatureTag == "mkmk"][0].Feature
+    mkmk.LookupListIndex.append(chain_id)
+    mkmk.LookupCount = len(mkmk.LookupListIndex)
 
 
 def add_kern(f, gpos, order, kern, add):
@@ -156,6 +217,8 @@ if __name__ == "__main__":
         rules.setdefault("marks", []).extend(json.load(open(MANUAL_JSON)))
     if os.path.exists(KERN_JSON):
         rules["kern"] = json.load(open(KERN_JSON))
+    if os.path.exists(TATWEEL_JSON):
+        rules["tatweel"] = json.load(open(TATWEEL_JSON))
     out = sys.argv[1] if len(sys.argv) > 1 else PATCHED
     build(rules).save(out)
     print("wrote", out)

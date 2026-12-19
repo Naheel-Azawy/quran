@@ -131,6 +131,14 @@ static bool is_lam_alef(wchar_t c, const wchar_t *next) {
     return is_alef(*next);
 }
 
+// How many of n tatweels come before the tashkeel of the letter they stretch.
+// The letter and its tatweels form a run of n + 1 cells and the tashkeel is
+// printed on its middle one. With an even number of cells there is no middle,
+// the one nearer the letter is used since the letter is the heavier part.
+static int tatweel_before_marks(int n) {
+    return n / 2;
+}
+
 static bool can_add_tatweel(wchar_t c, const wchar_t *next_ptr) {
     if (next_ptr != NULL) {
         // Never split the لا ligature, even with harakat or hamza between
@@ -300,18 +308,19 @@ static size_t justify_line(wchar_t *out, wchar_t *line,
             *dst++ = *ptr++;
             if (tatweel_count > 0 && !no_tatweel &&
                 can_add_tatweel(*(ptr - 1), ptr)) {
-                // Copy the tashkeel first, so it stays on the letter
-                // and not on the tatweel
-                while (*ptr && quran_is_tashkeel(*ptr)) {
-                    *dst++ = *ptr++;
-                }
+                const wchar_t *marks = ptr;
+                while (*ptr && quran_is_tashkeel(*ptr)) ++ptr;
+                size_t num_marks = (size_t) (ptr - marks);
                 // Spread the tatweels evenly over the possible slots
                 int num_tatweel =
                     (tatweel_index + 1) * tatweel_count / tatweel_slots -
                     tatweel_index * tatweel_count / tatweel_slots;
-                for (int i = 0; i < num_tatweel; i++) {
-                    *dst++ = tatweel;
-                }
+                // The tashkeel goes over the middle of the letter and its
+                // tatweels, not over the letter alone
+                int before = tatweel_before_marks(num_tatweel);
+                for (int i = 0; i < before; i++) *dst++ = tatweel;
+                for (size_t i = 0; i < num_marks; i++) *dst++ = marks[i];
+                for (int i = before; i < num_tatweel; i++) *dst++ = tatweel;
                 ++tatweel_index;
             }
             in_word = 1;
@@ -383,8 +392,8 @@ static size_t justify_text(wchar_t *out, wchar_t* text, int target_width,
 }
 
 // Stretch the س of بِسْمِ with tatweel, the way the printed mushaf elongates
-// it. Tashkeel belongs on the letter, so the tatweel goes after any marks
-// that follow the seen, matching how justify_line inserts them. Returns the
+// it. The tashkeel of the seen is centred over the stretch, as justify_line
+// does for every stretched letter. Returns the
 // new length; the string is left untouched if there is no room.
 static size_t stretch_bismillah(wchar_t *s, size_t len, size_t size) {
     static const wchar_t tatweel = L'ـ';
@@ -393,13 +402,18 @@ static size_t stretch_bismillah(wchar_t *s, size_t len, size_t size) {
     while (i < len && s[i] != L'س') ++i;
     if (i == len) return len;
     ++i;
-    while (i < len && quran_is_tashkeel(s[i])) ++i;
+    size_t marks = 0;
+    while (i + marks < len && quran_is_tashkeel(s[i + marks])) ++marks;
 
     // +1 so the terminator that wmemmove carries along still fits
     if (len + BISMILLAH_TATWEEL + 1 > size) return len;
 
-    wmemmove(s + i + BISMILLAH_TATWEEL, s + i, len - i + 1);
-    wmemset(s + i, tatweel, BISMILLAH_TATWEEL);
+    // Tatweels around the marks, which stay over the middle of the stretch
+    size_t before = tatweel_before_marks(BISMILLAH_TATWEEL);
+    wmemmove(s + i + marks + BISMILLAH_TATWEEL, s + i + marks, len - i - marks + 1);
+    wmemmove(s + i + before, s + i, marks);
+    wmemset(s + i, tatweel, before);
+    wmemset(s + i + before + marks, tatweel, BISMILLAH_TATWEEL - before);
     return len + BISMILLAH_TATWEEL;
 }
 

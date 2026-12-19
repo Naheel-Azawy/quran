@@ -98,3 +98,14 @@ The original is 460 KB and the patched font 508 KB. The shipped `me_quran.woff2`
 - `uni0670.tall`: only for the dal of 2:72 (dal, shadda, fatha, dagger alef, followed by reh and hamza).
 
 Measured against the reference screenshot (about 63 font units per pixel): alef heights, positions and the gap to the neighbouring letters were taken from it. Only the 2:72 word was tested: of the 21,186 distinct words, this is the only one whose shaping differs from the build without this step. The rules for other base letters, vowels and the sukun are generated but never fire in the text.
+
+## Harakat over stretched letters (patch.add_tatweel_centering)
+
+When a letter is stretched with tatweel (justified lines), the letter and the tatweels after it form one run. The tashkeel stays on the letter, so the stretch has nothing above it and the marks crowd the letter's right end. The fix is to centre the marks over the whole run.
+
+`add_tatweel_centering` adds one GPOS lookup (type 8, chain context format 3, appended to `mkmk`) configured by `rules/tatweel.json`. A mark that is followed by up to `marks_after` further marks, then N tatweels (1 to `max`), then a glyph that is neither a mark nor a tatweel, is shifted left by N × 501 / 2 units (half the tatweels' width).
+
+- The glyph after the tatweels must be a letter. Source text already has tatweel followed by marks or small letters (رَحْمَـٰنِ and 2,152 other words); these never match and are unchanged. `not_letters` lists spacing glyphs that stand for small marks (`glyph519`, the 06E5 + 0653 form of لِيَسُـۥٓـُٔوا۟).
+- A mark placed on the shadda by mark-to-mark attachment already moves with it, so a mark that directly follows one of the `carriers` (the shadda) is not moved again, except the kasra and kasratan (`below`), which are anchored to the letter.
+- Checks (corpus words, N = 1 and 3, tatweel inserted after every allowed letter): all 35,018 marks measured sit at exactly −N × 501 / 2 relative to the build without the rule. Words with no inserted tatweel shape identically (all corpus words, and all source words with 1 to 3 extra tatweels at their existing tatweel). Not measured: N from 4 to 12 (same rule, one subtable per N), ink-centre positions of marks that are wider than the letter.
+- The marks are centred in advance units, so the centre is exact for any N. The C printer cannot do this in a terminal (cells), see `core/quran_printer.c` (`tatweel_before_marks`).
