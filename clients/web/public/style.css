@@ -2013,15 +2013,15 @@ html {
     overflow-wrap: anywhere;
 }
 
-/* ---------- Bookmarks ---------- */
+/* ---------- Notes ---------- */
 
-.bookmark-list {
+.note-list {
     list-style: none;
     margin:     0;
     padding:    0;
 }
 
-.bookmark-item {
+.note-item {
     display:     flex;
     align-items: center;
     gap:         .3em;
@@ -2029,11 +2029,11 @@ html {
     border-top:  1px solid var(--bg2);
 }
 
-.bookmark-item:first-child {
+.note-item:first-child {
     border-top: none;
 }
 
-.bookmark-main {
+.note-main {
     flex:        1 1 auto;
     min-width:   0;
     display:     flex;
@@ -2048,12 +2048,12 @@ html {
 }
 
 @media (hover: hover) {
-    .bookmark-main:hover {
+    .note-main:hover {
         background: var(--bg2);
     }
 }
 
-.bookmark-text {
+.note-text {
     direction:     rtl;
     text-align:    right;
     overflow:      hidden;
@@ -2062,11 +2062,11 @@ html {
     opacity:       .8;
 }
 
-.bookmark-del {
+.note-del {
     border: none;
 }
 
-.bookmark-empty {
+.note-empty {
     margin:     0;
     padding:    1.2em .8em;
     opacity:    .7;
@@ -2316,7 +2316,7 @@ button:focus-visible, .link-btn:focus-visible, [tabindex]:focus-visible {
 
 .menu-section, .menu-tiles, .sura-item, .juzu-item, .result-item, .edition-item,
 .setting-group, .audio-controls, .aya-nav, .aya-actions, .aya-edition-row,
-.bookmark-item, .tafsir-divider, .consent-actions {
+.note-item, .tafsir-divider, .consent-actions {
     border-color: var(--divider);
 }
 .edition-section-header {
@@ -2415,7 +2415,7 @@ button:focus-visible, .link-btn:focus-visible, [tabindex]:focus-visible {
 .edition-item.active .edition-item-badge { color: var(--accent); }
 .juzu-item { background: color-mix(in srgb, var(--accent) 7%, transparent); }
 .book-subrow { background: var(--s3); }
-.bookmark-main:hover { background: var(--hover); }
+.note-main:hover { background: var(--hover); }
 
 /* ---- switch (M3): outlined track off, filled track on, thumb grows ---- */
 .switch-track {
@@ -2532,3 +2532,207 @@ input::placeholder {
     color:   color-mix(in srgb, var(--fg) 55%, var(--bg));
     opacity: 1;
 }
+
+/* ---------- Notes, handwriting ---------- */
+
+.page { position: relative; }
+
+/* A transparent layer over the page, for the strokes of sketch.js. It takes no
+   input of its own: pointer events are read on #output. */
+.sketch-canvas {
+    position:       absolute;
+    inset:          0;
+    width:          100%;
+    height:         100%;
+    pointer-events: none;
+    z-index:        2;
+}
+/* On the light themes ink and highlighter darken what is under them, so the
+   text stays black through a yellow stroke. Multiply would make everything
+   black on the black theme, which keeps normal blending. */
+.light .sketch-canvas, .yellow .sketch-canvas { mix-blend-mode: multiply; }
+
+/* an aya that is in the notes */
+.aya.noted:not(.hl) {
+    background: color-mix(in srgb, var(--accent) 24%, transparent);
+    border-radius: .2em;
+}
+
+body.sketching #output,
+body.sketching #output .aya { cursor: crosshair; }
+body.sketching-manual #output .aya.hl { background: none; }
+
+/* menu: the drawing row */
+.menu-pen {
+    display:     flex;
+    flex-wrap:   wrap;
+    align-items: center;
+    gap:         .6em .9em;
+    padding:     .7em .8em;
+    border-top:  1px solid var(--divider, var(--bg2));
+}
+
+.pen-toggle {
+    display:       flex;
+    align-items:   center;
+    gap:           .45em;
+    padding:       .45em .9em .45em .8em;
+    border:        none;
+    border-radius: 999px;
+    background:    var(--s3, var(--bg2));
+    color:         inherit;
+    font-size:     .85em;
+    cursor:        pointer;
+    transition:    background-color .2s ease, color .2s ease, transform .1s ease;
+}
+.pen-toggle:active { transform: scale(.96); }
+.pen-toggle-icon { display: flex; color: var(--accent); }
+.pen-toggle.active { background: var(--accent); color: var(--bg); }
+.pen-toggle.active .pen-toggle-icon { color: var(--bg); }
+@media (hover: hover) {
+    .pen-toggle:not(.active):hover { background: color-mix(in srgb, var(--fg) 8%, var(--s3, var(--bg2))); }
+}
+
+.pen-row {
+    flex:            1 1 auto;
+    display:         flex;
+    flex-wrap:       wrap;
+    align-items:     center;
+    justify-content: space-between;
+    gap:             .6em .9em;
+}
+
+.pen-tools { display: flex; gap: .1em; }
+
+.pen-tool {
+    width:         2.3em;
+    height:        2.3em;
+    padding:       0;
+    display:       grid;
+    place-items:   center;
+    border:        none;
+    border-radius: 50%;
+    background:    transparent;
+    color:         inherit;
+    cursor:        pointer;
+    transition:    background-color .15s ease, color .15s ease;
+}
+@media (hover: hover) {
+    .pen-tool:hover { background: var(--hover, var(--bg2)); }
+}
+.pen-tool.active { background: var(--container, var(--bg2)); color: var(--accent); }
+
+.pen-colors { display: flex; gap: .5em; align-items: center; transition: opacity .2s ease; }
+.pen-row.eraser .pen-colors { opacity: .3; }
+
+.pen-color {
+    width:         1.55em;
+    height:        1.55em;
+    padding:       0;
+    border:        none;
+    border-radius: 50%;
+    background:    var(--c);
+    cursor:        pointer;
+    transition:    transform .15s ease, box-shadow .15s ease;
+}
+.pen-color-ink { background: var(--fg); }
+.pen-color.active { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--fg); }
+.pen-color:active { transform: scale(.9); }
+
+/* the bar over the page while drawing is on */
+.pen-bar {
+    position:      fixed;
+    z-index:       8;           /* under the sheet's backdrop (10) */
+    top:           calc(.6em + env(safe-area-inset-top, 0px));
+    left:          50%;
+    transform:     translateX(-50%);
+    display:       flex;
+    align-items:   center;
+    gap:           .3em;
+    max-width:     calc(100vw - 1em);
+    padding:       .2em .5em;
+    border-radius: 999px;
+    background:    var(--s3, var(--bg2));
+    color:         var(--fg);
+    box-shadow:    var(--elev-2, 0 2px 8px rgba(0,0,0,.3));
+    font-size:     .9em;
+    touch-action:  none;
+}
+.pen-bar[hidden] { display: none; }
+.pen-bar .pen-row { flex-wrap: nowrap; gap: .5em; }
+.pen-bar .pen-tool { width: 2em; height: 2em; }
+.pen-bar .pen-colors { gap: .3em; }
+.pen-bar .pen-color { width: 1.2em; height: 1.2em; }
+.pen-bar .pen-color.active { box-shadow: 0 0 0 1.5px var(--s3, var(--bg)), 0 0 0 3px var(--fg); }
+.pen-bar .icon-btn { border: none; }
+.pen-bar .icon-btn:disabled { opacity: .35; }
+.pen-bar .pen-done { color: var(--accent); }
+.sketch-toast { bottom: auto; top: 4em; }
+
+/* the note typed for an aya, in its sheet */
+.aya-note-wrap { flex: 0 0 auto; padding: 0 .8em .4em; }
+.aya-note {
+    display:       block;
+    width:         100%;
+    box-sizing:    border-box;
+    min-height:    3.4em;
+    max-height:    9em;
+    padding:       .6em .8em;
+    border:        none;
+    border-radius: var(--r-md, var(--radius));
+    background:    var(--s3, var(--bg2));
+    color:         inherit;
+    font:          inherit;
+    font-size:     .95em;
+    line-height:   1.6;
+    resize:        vertical;
+}
+.aya-note::placeholder { color: var(--fg); opacity: .5; }
+.aya-note:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* the notes list: an aya with its note, or a page with handwriting */
+.note-body {
+    margin-top:   .35em;
+    padding-inline-start: .6em;
+    border-inline-start: 2px solid var(--accent);
+    font-family:  system-ui, sans-serif;
+    font-size:    .85em;
+    line-height:  1.5;
+    white-space:  pre-wrap;
+    overflow-wrap: anywhere;
+    text-align:   start;
+    max-height:   6em;
+    overflow:     hidden;
+}
+.note-edit, .note-del { border: none; flex: none; }
+.note-main-sketch {
+    flex-direction: row !important;
+    align-items:    center !important;
+    gap:            .8em;
+}
+.note-thumb {
+    flex:          none;
+    width:         3.6em;
+    height:        5em;
+    border-radius: .4em;
+    background:    var(--bg);
+    box-shadow:    inset 0 0 0 1px var(--line);
+}
+.note-sketch-info { display: flex; flex-direction: column; gap: .2em; min-width: 0; }
+.note-usage {
+    margin:     0;
+    padding:    .8em;
+    font-size:  .75em;
+    opacity:    .6;
+    text-align: center;
+}
+
+/* in the menu the tools share the switch's line and the colours get their own */
+.menu-pen .pen-row { display: contents; }
+.menu-pen .pen-tools { margin-inline-start: auto; }
+.menu-pen .pen-colors { flex: 1 1 100%; justify-content: space-between; padding-inline: .3em; }
+
+.note-item { align-items: flex-start; }
+.note-item .note-edit, .note-item .note-del { margin-top: .35em; }
+.note-item:has(.note-main-sketch) { align-items: center; }
+.note-item:has(.note-main-sketch) .note-del { margin-top: 0; }

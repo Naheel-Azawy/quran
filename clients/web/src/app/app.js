@@ -11,7 +11,8 @@ import ViewPager from "../components/viewpager.js";
 import PinchZoom from "../components/pinch-zoom.js";
 import { bindSheetGestures } from "./sheet-gesture.js";
 import { morph } from "./sheet.js";
-import * as bookmarks from "./bookmarks.js";
+import * as notes from "./notes.js";
+import * as sketch from "./sketch.js";
 import { initTips, showTips, isTipsOpen } from "./tips.js";
 import { initConsentDialog } from "./consent.js";
 import { storage } from "../lib/native-bridge.js";
@@ -102,6 +103,7 @@ function stepShownAya(delta) {
 // should update in place, not re-trigger the open animation).
 function updateAyaPanelContent() {
     if (!ayaShown) return;
+    flushNote();
     const { sura, aya } = ayaShown;
     morph(() => {
         document.getElementById("aya-title").replaceChildren(ayaRef(suraNames[sura], aya));
@@ -111,7 +113,7 @@ function updateAyaPanelContent() {
             `${localizeNumber(aya + 1)} / ${localizeNumber(suraAyaCount[sura] || 0)}`;
 
         tafsir.updateAyaEditionFieldLabel();
-        bookmarks.syncBookmarkButton(ayaShown);
+        notes.syncNoteButton(ayaShown);
         if (!tafsir.hasAyaEditionChoice()) {
             document.getElementById("aya-tafsir-section").hidden = true;
         }
@@ -119,6 +121,8 @@ function updateAyaPanelContent() {
     // (outside morph(): it runs its own morphs as the text arrives)
     if (tafsir.hasAyaEditionChoice()) tafsir.loadTafsirForShown();
 }
+
+let flushNote = () => {};  // saves a note typed in the aya sheet but not yet stored
 
 let engineRef = null; // set once loadQuranEngine() resolves, read by updateAyaPanelContent
 
@@ -165,7 +169,7 @@ async function main() {
     buildIndex(engine);
 
     setNavEngine(engine);
-    bookmarks.setEngine(engine);
+    notes.setEngine(engine);
     renderSuraList();
     audio.populateServerSelect();
     audio.populateReaderSelect();
@@ -199,6 +203,8 @@ async function main() {
         scrubLabel:   page => ({ title: localizeNumber(page + 1), subtitle: suraNames[suraOfPage[page]] || "" }),
         pageRenderer: index => {
             const div = render(engine, index, globalThis.simple);
+            notes.applyMarks(div);
+            sketch.attachPage(div, index);
             requestAnimationFrame(() => {
                 calibratePage(div); verifyPage(div); // by now in the document, at its real size
                 audio.applyPlayingHighlight();
@@ -210,6 +216,7 @@ async function main() {
             zoom?.reset();                  // not defined yet during the pager's own first call
             globalThis.page = page;
             storage.setItem("quran-page", page);
+            sketch.pageChanged();
             syncStatus(page, nav);
 
             if (!audio.consumeProgrammaticNav() && audio.audioState.sura != null) {
@@ -231,9 +238,11 @@ async function main() {
         canStart:       () => !vp.locked,
         onGestureStart: () => vp.cancelSwipe(),
     });
+    sketch.setZoomSource(() => zoom.s);
     audio.setViewPager(vp);
     setNavViewPager(vp);
-    bookmarks.setViewPager(vp);
+    notes.setViewPager(vp);
+    notes.setOpenAya(showAya);
 
     output.addEventListener("click", e => {
         const el = e.target.closest(".aya");
@@ -319,11 +328,20 @@ async function main() {
         setTimeout(() => { label.textContent = t("aya.copy"); }, 1500);
     });
 
-    bookmarks.bindBookmarksUI();
-    document.getElementById("btn-aya-bookmark").addEventListener("click", () => {
+    notes.bindNotesUI();
+    sketch.initSketch({ outputEl: output, onChange: notes.renderNotesList });
+    flushNote = notes.bindNoteField(() => ayaShown);
+    window.addEventListener("pagehide", flushNote);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) flushNote(); });
+    document.getElementById("btn-aya-note").addEventListener("click", () => {
         if (!ayaShown) return;
-        bookmarks.toggleBookmark(ayaShown.sura, ayaShown.aya);
-        bookmarks.syncBookmarkButton(ayaShown);
+        flushNote();
+        notes.toggleNote(ayaShown.sura, ayaShown.aya);
+        morph(() => notes.syncNoteButton(ayaShown));
+        if (window.matchMedia("(pointer: fine)").matches &&
+            notes.isNoted(ayaShown.sura, ayaShown.aya)) {
+            document.getElementById("aya-note").focus();
+        }
     });
 
     initTips();

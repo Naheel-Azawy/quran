@@ -107,7 +107,9 @@ only import from the ones to its right in this list:
 | `app/tafsir-offline.js` | Whole-book offline copies of a tafsir edition (Android only) |
 | `app/consent.js` | The "connect to an external server?" confirmation dialog |
 | `app/panels.js` | Overlay-panel chrome (open/close, cross-fade between panels inside the shared `#sheet`), theme, and page sizing |
-| `app/bookmarks.js` | Bookmarks (newest first) stored as JSON under `quran-bookmarks` via the `storage` interface in `native-bridge.js`; list panel and the aya sheet's toggle |
+| `app/notes.js` | Notes: noted ayas (newest first, with an optional typed text) stored as JSON under `quran-bookmarks` (the key kept from when they were bookmarks) via the `storage` interface in `native-bridge.js`; marks them on the page (`.aya.noted`); the notes panel, which also lists the pages with handwriting; the aya sheet's Note button and text field |
+| `app/sketch.js` | Handwriting: one transparent canvas per page, the pen, highlighter and eraser, undo, stylus detection, the menu's drawing row and the floating bar |
+| `app/sketch-store.js` | What sketches take on disk: stroke codec, path simplification, one key per page, the index, the size limits |
 | `app/tips.js` | First-run tips overlay (also under Settings > How to use) |
 | `app/sheet.js` | `#sheet` height morphing and drag offsets |
 | `app/sheet-gesture.js` | Portrait-phone gestures: swipe up on the reader opens the menu, swipe down on the sheet closes it; the sheet follows the finger and settles by distance and velocity |
@@ -173,18 +175,30 @@ Console: `quranLayout.set({pageTextEm: 27.9})` (stores and reloads),
 
 ## Interface
 
-The reader view holds only the page. Nothing is drawn on top of page text.
+The reader view holds only the page, and whatever the reader has drawn on it (see Notes and handwriting). Nothing else is drawn on top of page text.
 
 - **Desktop / landscape:** a round menu (hamburger) button in the top corner of the side margin, previous/next arrows at the sides, and while audio plays a small vertical pill in the opposite margin.
 - **Phones ("sheet mode", see `sheet.js` and the `sheet mode` media queries in `style.css`):** no buttons. A slim handle on the bottom edge opens the menu, as does a swipe up anywhere. The audio pill shows for a few seconds whenever playback starts, pauses or stops; the menu's Listen row always has the same controls, and the handle turns accent-colored while audio plays.
-- **Menu:** search, position slider, Listen, and the buttons Index, Bookmarks, Settings.
-- **Aya sheet (tap or long-press an aya):** the aya text and three actions: Listen from here, Bookmark (toggle; the Bookmarks panel lists them, a tap jumps to the aya, the x removes it), Tafsir (one tap shows the last-used edition, tap again to hide; it stays on while stepping through ayas), Copy.
+- **Menu:** search, position slider, Listen, the drawing row (Draw switch, pen, highlighter, eraser, colours), and the buttons Index, Notes, Settings.
+- **Aya sheet (tap or long-press an aya):** the aya text and three actions: Listen from here, Note (toggle: the aya is highlighted on its page and listed in the Notes panel; a text field appears for a note typed on the keyboard), Tafsir (one tap shows the last-used edition, tap again to hide; it stays on while stepping through ayas), Copy.
 - **Settings:** one list: theme, diacritics, language; reciter, audio server, auto-advance, skip trailing silence; tafsir edition and servers; "How to use".
 - **First run:** a three-line tips card, shown once.
 
 All panels live in one `#sheet` element: a bottom sheet in sheet mode, a centered dialog elsewhere. Switching panels cross-fades them and animates the sheet height. Pull-to-refresh is disabled, page text is not selectable on touch screens, and a long press opens the aya sheet exactly like a tap.
 
 Back button: every panel switch pushes one history entry; back steps through them in order, and closing unwinds all of them (see `panels.js`).
+
+## Notes and handwriting
+
+The Notes panel lists two kinds of entry, newest first: an aya that was noted (tap the aya, then Note) and a page that has handwriting. A tap on an entry goes to the aya (and blinks it) or to the page; the x deletes it.
+
+- **Noted aya:** highlighted on the page (`.aya.noted`, set by `notes.applyMarks` on every page the pager builds and again on every change). The text field in the aya sheet is saved 0.4 s after typing stops, on blur, when another aya is shown and when the page is hidden. At most 1000 characters. The edit button of a list entry opens the aya sheet.
+- **Handwriting:** the Draw switch in the menu lets a finger or the mouse draw; a stylus always does. While drawing is on, a bar at the top has undo, the three tools, the colours and (for the switch) Done. A second finger starts a pinch zoom instead of a stroke, and drawing works on a zoomed page. The eraser removes whole strokes. Undo covers the current page, up to 50 steps.
+- **Stylus:** `PointerEvent.pointerType === "pen"`, hover included, turns drawing on; it turns off 1.2 s after the pen reports leaving, or 4 s after its last event (devices without hover events never report leaving). A pen tap that moves less than 4 px is not a stroke: it opens the aya like a finger tap. The pen's eraser end (`button 5`) erases.
+- **Touch handling:** the pager, the pinch zoom and the sheet gestures read touch events, which pointer events cannot cancel. A capture listener on the window stops the touches of a stroke before they reach them (`swallowTouch` in `sketch.js`).
+- **Rendering:** a stroke is stored relative to its page box, so sketches follow resizes, spreads and zoom. The canvas is redrawn at the zoom level once a pinch settles. On the white and paper themes the canvas blends with `multiply`, so the text stays black through a highlighter stroke.
+- **Storage:** page `n` is under `quran-sketch-<n>` and `quran-sketch-index` lists `{page: {n: characters, t: time}}`. A stroke is simplified (Ramer-Douglas-Peucker, 1.4 units of a 4096 grid) and written as deltas in a base-64 variable-length code: about two characters per point and 200 to 500 per hand-drawn stroke. A page may hold 60,000 characters and all pages together 1,500,000, about a third of the 5 million a browser gives an origin. A stroke over a limit is refused with a message and nothing is changed; so is a write the browser rejects. SharedPreferences (Android) has no such limit but rewrites its whole file on every change, which the cap also keeps small. `storage.removeItem` is new in `native-bridge.js`; `AndroidBridge.storageRemove` backs it (an older app build stores an empty value instead, which is read as nothing).
+- **Not done:** pressure-sensitive width, an eraser for part of a stroke, redo, and syncing between devices.
 
 ## Updates, caching and recovery
 

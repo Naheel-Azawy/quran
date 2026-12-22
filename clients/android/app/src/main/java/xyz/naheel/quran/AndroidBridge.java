@@ -64,6 +64,11 @@ public class AndroidBridge {
         prefs.edit().putString(key, value).apply();
     }
 
+    @JavascriptInterface
+    public void storageRemove(String key) {
+        prefs.edit().remove(key).apply();
+    }
+
     // ---------- network (real Android HTTP requests for external tafsir mirrors) ----------
 
     @JavascriptInterface

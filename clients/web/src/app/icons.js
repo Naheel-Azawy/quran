@@ -161,6 +161,29 @@ export const ICONS = {
         <polyline points="3,10 12,2 21,10" fill="none" stroke="currentColor"
                   stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`,
+    pen: `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8.5 19 4 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <line x1="13.5" y1="7" x2="16.5" y2="10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>`,
+    marker: `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M14 4.5l5.5 5.5-7 7H8.5L6 14.5V12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <line x1="3.5" y1="20.5" x2="14.5" y2="20.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" opacity=".45"/>
+    </svg>`,
+    eraser: `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M15.5 4.5l4.5 4.5-9 9H6.8L3.5 14.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <line x1="8" y1="9.8" x2="14.2" y2="16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="10" y1="20.5" x2="20.5" y2="20.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>`,
+    undo: `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <polyline points="9.5,14 4,9 9.5,4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M4 9h10.5a6 6 0 0 1 0 12H12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+    check: `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <polyline points="5,12.5 10,17.5 19,7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+    scribble: `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M3 16c2.5-8 4.5-9 5.5-4.5S11 17 13 11s3.5-6 4.5-1.5S19.5 14 21 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
     bookmark: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
         <path class="bm-shape" d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
     </svg>`,

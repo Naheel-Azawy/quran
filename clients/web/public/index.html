@@ -92,14 +92,22 @@
                     <button id="btn-menu-audio-stop" class="icon-btn" aria-label="إيقاف" title="إيقاف" disabled data-icon="stop-sm" data-i18n-aria-label="audio.stop" data-i18n-title="audio.stop"></button>
                 </div>
 
+                <div class="menu-section menu-pen">
+                    <button id="btn-pen-toggle" class="pen-toggle" type="button" aria-pressed="false" title="الكتابة على الصفحة بالإصبع أو الفأرة" data-i18n-title="pen.drawHint">
+                        <span class="pen-toggle-icon" data-icon="scribble"></span>
+                        <span class="pen-toggle-label" data-i18n="pen.draw">الكتابة</span>
+                    </button>
+                    <div id="menu-pen-row" class="pen-row"></div>
+                </div>
+
                 <div class="menu-tiles">
                     <button class="menu-tile" data-target="panel-suras">
                         <span class="menu-tile-icon" data-icon="menu-index"></span>
                         <span class="menu-tile-label" data-i18n="menu.suras">الفهرس</span>
                     </button>
-                    <button class="menu-tile" data-target="panel-bookmarks">
+                    <button class="menu-tile" data-target="panel-notes">
                         <span class="menu-tile-icon" data-icon="bookmark"></span>
-                        <span class="menu-tile-label" data-i18n="menu.bookmarks">العلامات</span>
+                        <span class="menu-tile-label" data-i18n="menu.notes">الملاحظات</span>
                     </button>
                     <button class="menu-tile" data-target="panel-settings">
                         <span class="menu-tile-icon" data-icon="settings"></span>
@@ -125,17 +133,18 @@
             <ul id="sura-list" class="sura-list" role="listbox" aria-label="السور" data-i18n-aria-label="suras.ariaLabel"></ul>
         </section>
 
-        <!-- ---------- bookmarks ---------- -->
+        <!-- ---------- notes: noted ayas and pages with handwriting ---------- -->
 
-        <section id="panel-bookmarks" class="overlay-panel" hidden>
+        <section id="panel-notes" class="overlay-panel" hidden>
             <div class="panel-header">
                 <button class="icon-btn icon-back" data-back="panel-menu" aria-label="رجوع" title="رجوع" data-icon="chevron-back" data-i18n-aria-label="common.back" data-i18n-title="common.back"></button>
-                <h2 data-i18n="menu.bookmarks">العلامات</h2>
+                <h2 data-i18n="menu.notes">الملاحظات</h2>
                 <button class="icon-btn" data-close aria-label="إغلاق" data-icon="close" data-i18n-aria-label="common.close"></button>
             </div>
             <div class="panel-scroll">
-                <p id="bookmark-empty" class="bookmark-empty" data-i18n="bookmarks.empty">لا توجد علامات بعد. المس آية ثم اضغط «علامة».</p>
-                <ul id="bookmark-list" class="bookmark-list"></ul>
+                <p id="note-empty" class="note-empty" data-i18n="notes.empty">لا توجد ملاحظات بعد.</p>
+                <ul id="note-list" class="note-list"></ul>
+                <p id="note-usage" class="note-usage" hidden></p>
             </div>
         </section>
 
@@ -338,6 +347,10 @@
                 </div>
             </div>
 
+            <div id="aya-note-wrap" class="aya-note-wrap" hidden>
+                <textarea id="aya-note" class="aya-note" rows="2" dir="auto" placeholder="اكتب ملاحظة…" aria-label="ملاحظة" data-i18n-placeholder="aya.notePlaceholder" data-i18n-aria-label="aya.note"></textarea>
+            </div>
+
             <div class="aya-actions">
                 <button id="btn-play-from-aya" class="act-btn" type="button">
                     <span class="act-icon" data-icon="play-sm"></span>
@@ -347,9 +360,9 @@
                     <span class="act-icon" data-icon="menu-tafsir"></span>
                     <span class="act-label" data-i18n="aya.tafsir">تفسير</span>
                 </button>
-                <button id="btn-aya-bookmark" class="act-btn" type="button" aria-pressed="false">
+                <button id="btn-aya-note" class="act-btn" type="button" aria-pressed="false">
                     <span class="act-icon" data-icon="bookmark"></span>
-                    <span class="act-label" data-i18n="aya.bookmark">علامة</span>
+                    <span class="act-label" data-i18n="aya.note">ملاحظة</span>
                 </button>
                 <button id="btn-aya-copy" class="act-btn" type="button">
                     <span class="act-icon" data-icon="copy"></span>
@@ -369,6 +382,14 @@
         <div id="activity" class="activity" aria-live="polite" hidden></div>
 
         <div id="audio-toast" class="audio-toast" role="status" hidden></div>
+
+        <!-- drawing is on (the menu's switch, or a stylus is in use): tools within reach -->
+        <div id="pen-bar" class="pen-bar" hidden>
+            <button id="btn-pen-undo" class="icon-btn pen-undo" type="button" disabled aria-label="تراجع" title="تراجع" data-icon="undo" data-i18n-aria-label="pen.undo" data-i18n-title="pen.undo"></button>
+            <div id="pen-bar-row" class="pen-row"></div>
+            <button id="btn-pen-done" class="icon-btn pen-done" type="button" hidden aria-label="تم" title="تم" data-icon="check" data-i18n-aria-label="pen.done" data-i18n-title="pen.done"></button>
+        </div>
+        <div id="sketch-toast" class="audio-toast sketch-toast" role="status" hidden></div>
 
     </body>
 </html>

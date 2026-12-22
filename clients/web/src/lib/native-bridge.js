@@ -37,6 +37,16 @@ export const storage = {
         }
         localStorage[key] = value;
     },
+    // Drops a key. An Android build from before storageRemove existed gets an
+    // empty value instead, which every reader treats as "nothing stored".
+    removeItem(key) {
+        if (android) {
+            if (typeof android.storageRemove === "function") android.storageRemove(key);
+            else android.storageSet(key, "");
+            return;
+        }
+        localStorage.removeItem(key);
+    },
 };
 
 // ---------- network (replaces fetch() for external tafsir mirrors) ----------
