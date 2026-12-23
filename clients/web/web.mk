@@ -17,8 +17,10 @@ build/web/quran.wasm: $(CORE_HDR) $(CORE_SRC) build/lut.c build/data.c
 		build/lut.c build/data.c \
 		-o build/web/quran.wasm
 
-clients/web/node_modules: clients/web/package.json $(wildcard clients/web/package-lock.json)
-	cd clients/web && if [ -f package-lock.json ]; then npm ci; else npm install; fi
+# package-lock.json is not committed, so `npm install`, not `npm ci`: it takes
+# the newest versions that package.json allows on a first install.
+clients/web/node_modules: clients/web/package.json
+	cd clients/web && npm install --no-fund
 	touch clients/web/node_modules
 
 # webpack builds the rest of the web UI (JS bundle, HTML, CSS, manifest,

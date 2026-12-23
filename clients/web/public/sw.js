@@ -40,7 +40,7 @@ const assetUrls = new Set(cacheAssets.map(f => new URL(f, self.location.href).hr
 const indexUrl  = new URL("index.html", self.location.href).href;
 
 // index.html references "bundle.js?v=<version>" and "style.css?v=<version>"
-// (cache-busting for the browser's HTTP cache, see VersionAssetUrlsPlugin in
+// (cache-busting for the browser's HTTP cache, see IndexHtmlPlugin in
 // webpack.config.js) while cacheAssets stores the bare URLs. The version in
 // the query is redundant here: the cache itself is already per build.
 function cacheKeyFor(url) {

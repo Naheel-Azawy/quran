@@ -1,6 +1,6 @@
 PREFIX    = /usr/local
 BINPREFIX = $(DESTDIR)$(PREFIX)/bin
-VERSION   = 0.0.11
+VERSION   = 0.0.12
 SERVER    = me@naheel.xyz
 
 all: tty web
@@ -30,7 +30,6 @@ clean-not-node:
 	rm -rf build
 
 clean: clean-not-node
-	rm -rf node_modules package.json package-lock.json
-	rm -rf clients/web/node_modules
+	rm -rf build-tools/node_modules clients/web/node_modules
 
 .PHONY: FORCE clean clean-not-node install uninstall tty web web-check web-serve web-push android android-install

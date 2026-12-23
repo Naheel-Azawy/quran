@@ -92,16 +92,17 @@ ANDROID_PNG_ICONS ?= 0
 # ANDROID_PNG_ICONS=1.
 ANDROID_ICON_SIZES = mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192
 
-# SVG -> VectorDrawable converter, installed once into build/ (pinned to the
-# version this was tested with) and driven by clients/android/scripts/svg-to-vector.js through
-# NODE_PATH. Only needed when ANDROID_PNG_ICONS=0.
+# SVG -> VectorDrawable converter, installed into build/ from
+# clients/android/scripts/package.json and driven by svg-to-vector.js there
+# through NODE_PATH. Only needed when ANDROID_PNG_ICONS=0.
 S2V_DIR   = $(ANDROID_OUT)/s2v
 S2V_STAMP = $(S2V_DIR)/.stamp
 
-$(S2V_STAMP):
+$(S2V_STAMP): clients/android/scripts/package.json
+	rm -rf $(S2V_DIR)
 	mkdir -p $(S2V_DIR)
-	cd $(S2V_DIR) && npm init -y >/dev/null && \
-		npm install svg2vectordrawable@2.9.1 --no-audit --no-fund --loglevel=error
+	cp clients/android/scripts/package.json $(S2V_DIR)/
+	cd $(S2V_DIR) && npm install --no-fund
 	touch $@
 
 # res-merged/ = $(ANDROID_MAIN)/res, plus the launcher icon. By default

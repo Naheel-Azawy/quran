@@ -28,7 +28,8 @@ Start with `docs/architecture.md`.
 
 ## Dependencies
 
-- `gcc`, `node`
+- `gcc`, `node` 20.9 or newer (with `npm`); the Android icon step needs 22.12
+  or newer
 - `emcc` for the web build
 - `fribidi`, optional for the terminal reader
 - `fzf`, optional for the terminal reader

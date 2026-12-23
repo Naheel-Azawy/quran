@@ -1,6 +1,6 @@
 const fs   = require("fs");
 const path = require("path");
-const xml = require("xml2json");
+const { parseXml, XmlElement } = require("@rgrove/parse-xml");
 
 // Paths are relative to the project root, wherever this is run from.
 const ROOT = path.resolve(__dirname, "..");
@@ -73,9 +73,19 @@ function open(f) {
         .split("\n");
 }
 
+// The metadata file is flat: <quran> holds one list per kind (<suras>, ...),
+// and each entry of a list carries its values as attributes. Returns a function
+// giving the attributes of every <tag> in <list>; it throws if there are none,
+// so a changed or truncated file cannot yield an empty table.
 function openXml(f) {
-    return JSON.parse(
-        xml.toJson(fs.readFileSync(f)));
+    const root = parseXml(fs.readFileSync(f, "utf8")).root;
+    const elements = (parent, name) =>
+        parent.children.filter(c => c instanceof XmlElement && c.name === name);
+    return (list, tag) => {
+        const found = elements(root, list).flatMap(l => elements(l, tag));
+        if (!found.length) throw new Error(`${f}: no <${tag}> in <${list}>`);
+        return found.map(e => e.attributes);
+    };
 }
 
 // Letters only: no marks, one alef, one yeh, one heh. Used to check that a
@@ -134,7 +144,7 @@ function gen() {
         sajdaLines:  []   // { loc, first, last }: words of a sajda line, see sajda-words.txt
     };
 
-    for (let s of meta.quran.suras.sura) {
+    for (let s of meta("suras", "sura")) {
         out.suras.push({
             index:  Number(s.index),
             ayas:   [],
@@ -158,33 +168,33 @@ function gen() {
         }
     }
 
-    for (let e of meta.quran.juzs.juz) {
+    for (let e of meta("juzs", "juz")) {
         out.juzus.push(locgen(e.sura, e.aya));
     }
 
-    for (let e of meta.quran.hizbs.quarter) {
+    for (let e of meta("hizbs", "quarter")) {
         out.hizbs.push(locgen(e.sura, e.aya));
     }
 
-    for (let e of meta.quran.manzils.manzil) {
+    for (let e of meta("manzils", "manzil")) {
         out.manzils.push(locgen(e.sura, e.aya));
     }
 
-    for (let e of meta.quran.rukus.ruku) {
+    for (let e of meta("rukus", "ruku")) {
         out.rukus.push(locgen(e.sura, e.aya));
     }
 
-    for (let e of meta.quran.pages.page) {
+    for (let e of meta("pages", "page")) {
         out.pages.push(locgen(e.sura, e.aya));
     }
 
     out.pageHeaders = pageHeaders(out.pages, out.juzus, headerLines);
 
-    for (let e of meta.quran.sajdas.sajda) {
+    for (let e of meta("sajdas", "sajda")) {
         out.sajdas.push(locgen(e.sura, e.aya));
     }
 
-    for (let e of meta.quran.sajdas.sajda) {
+    for (let e of meta("sajdas", "sajda")) {
         out.sajdasTypes.push(e.type);
     }
 

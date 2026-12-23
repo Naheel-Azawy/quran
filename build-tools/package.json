@@ -1,0 +1,11 @@
+{
+  "name": "quran-build-tools",
+  "private": true,
+  "description": "Generators that turn data/ into JSON and C",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "dependencies": {
+    "@rgrove/parse-xml": "^5.2.0"
+  }
+}

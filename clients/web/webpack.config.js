@@ -1,7 +1,6 @@
 const fs                = require("fs");
 const path              = require("path");
 const webpack           = require("webpack");
-const HtmlWebpackPlugin = require("html-webpack-plugin");
 const CopyWebpackPlugin = require("copy-webpack-plugin");
 const child_process     = require('child_process');
 
@@ -20,7 +19,7 @@ const BASE_VERSION = process.env.QURAN_VERSION || readMakefileVersion();
 
 // Rewrites package.json's "version" when it differs from the Makefile's.
 // The file's mtime is set back to node_modules' afterwards: the Makefile
-// treats package.json as the input of `npm ci`, so a version-only edit
+// treats package.json as the input of `npm install`, so a version-only edit
 // must not look like a dependency change and force a reinstall.
 function syncPackageVersion(version) {
     const file = path.resolve(__dirname, "package.json");
@@ -38,7 +37,7 @@ syncPackageVersion(BASE_VERSION);
 // Cache identity for the service worker (sw.js): the Makefile version plus
 // the build time, so a rebuild that forgot to bump VERSION still gets
 // treated as new by the service worker's cache check. Static asset URLs
-// (see VersionAssetUrlsPlugin) use the plain Makefile version.
+// (see IndexHtmlPlugin) use the plain Makefile version.
 const VERSION = `${BASE_VERSION}-${Date.now()}`;
 
 // Writes the plain-text "version" file read by sw.js. Kept as a tiny
@@ -57,22 +56,26 @@ class WriteVersionFilePlugin {
     }
 }
 
-// Appends ?v=<Makefile version> to every local .js/.css URL in the emitted
-// index.html (bundle.js, style.css), so a release can never be served from
-// a browser's or CDN's stale cached copy. Runs on the final HTML, so it
-// covers both the script tag webpack injects and the stylesheet link
-// authored in public/index.html, with no per-file bookkeeping. Absolute
-// URLs and ones that already carry a query are left alone.
-class VersionAssetUrlsPlugin {
+// Writes index.html from public/index.html: adds the bundle's <script> at the
+// end of <body>, and "?v=<version>" to the local .js and .css URLs, so a new
+// version is never served from a stale cache. (URLs that carry a query or a
+// scheme are left alone.) webpack's own minimizer then treats it like any
+// other .html asset.
+class IndexHtmlPlugin {
     apply(compiler) {
-        compiler.hooks.compilation.tap("VersionAssetUrlsPlugin", compilation => {
-            HtmlWebpackPlugin.getHooks(compilation).beforeEmit.tapAsync(
-                "VersionAssetUrlsPlugin",
-                (data, cb) => {
-                    data.html = data.html.replace(
-                        /\b(src|href)="([^"?#:]+\.(?:js|css))"/g,
-                        (_, attr, url) => `${attr}="${url}?v=${encodeURIComponent(BASE_VERSION)}"`);
-                    cb(null, data);
+        const template = path.resolve(__dirname, "public/index.html");
+        compiler.hooks.thisCompilation.tap("IndexHtmlPlugin", compilation => {
+            compilation.hooks.processAssets.tap(
+                { name: "IndexHtmlPlugin", stage: webpack.Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL },
+                () => {
+                    compilation.fileDependencies.add(template); // for --watch
+                    const page = fs.readFileSync(template, "utf8");
+                    if (!page.includes("</body>")) throw new Error(`${template}: no </body>`);
+                    const html = page
+                        .replace("</body>", '<script defer src="bundle.js"></script></body>')
+                        .replace(/\b(src|href)="([^"?#:]+\.(?:js|css))"/g,
+                            (_, attr, url) => `${attr}="${url}?v=${encodeURIComponent(BASE_VERSION)}"`);
+                    compilation.emitAsset("index.html", new webpack.sources.RawSource(html));
                 });
         });
     }
@@ -174,14 +177,7 @@ module.exports = {
             APP_VERSION: JSON.stringify(VERSION),
         }),
 
-        new HtmlWebpackPlugin({
-            template: "./public/index.html",
-            filename: "index.html",
-            inject: "body",
-            minify: false,
-        }),
-
-        new VersionAssetUrlsPlugin(),
+        new IndexHtmlPlugin(),
 
         // Everything the app needs that isn't authored as a JS module and
         // isn't quran.wasm (built separately, see above) or the icon PNGs
@@ -224,4 +220,8 @@ module.exports = {
     ],
 
     devtool: "source-map",
+    // Minify the CSS without rewriting it for older browsers. Left to its
+    // default, webpack (5.114) targets browserslist's "defaults" and, among
+    // other things, expands `system-ui` into a list of fonts we did not choose.
+    optimization: { minimize: { css: { lowerUnsupported: false } } },
 };

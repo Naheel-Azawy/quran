@@ -1,12 +1,10 @@
 # Build output (make): generated sources, the wasm, the web build, the APK.
 /build/
 
-# Dependencies. clients/web/package-lock.json is NOT ignored: `npm ci` needs
-# it for a reproducible build. The root package.json and package-lock.json are
-# a by-product of `npm i xml2json` (see core/core.mk) and are not committed.
+# Dependencies. Lock files are not committed: installs take the newest versions
+# that each package.json allows.
 node_modules/
-/package.json
-/package-lock.json
+package-lock.json
 
 # Fonts: me_quran.patched.ttf is made by fonts/scripts/patch.py.
 /fonts/out/

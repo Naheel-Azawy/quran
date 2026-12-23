@@ -11,14 +11,14 @@ FLAGS = -Wall $(FLAGS_COMMON)
 CORE_SRC = core/quran_core.c core/quran_printer.c
 CORE_HDR = core/quran_defs.h core/quran_core.h core/quran_printer.h
 
-node_modules/xml2json:
-	npm i xml2json
-	npm install-scripts approve node-expat
-	npm rebuild node-expat
+# The generators' npm packages.
+build-tools/node_modules/.stamp: build-tools/package.json
+	cd build-tools && npm install --no-fund
+	touch $@
 
 build/quran.json: build-tools/gen-json.js data/source/quran-uthmani.txt \
 		data/source/quran-simple-clean.txt data/source/quran-data.xml data/curated/sajda-words.txt \
-		data/curated/sura-names-vocalized.txt data/curated/page-headers.txt node_modules/xml2json
+		data/curated/sura-names-vocalized.txt data/curated/page-headers.txt build-tools/node_modules/.stamp
 	mkdir -p build
 	node build-tools/gen-json.js
 

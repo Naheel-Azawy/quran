@@ -31,10 +31,10 @@ does, in order:
 
 1. Builds `quran.wasm` straight into `build/web/quran.wasm` via `emcc`
    (the Makefile's own rule — nothing here touches this file).
-2. Runs `npm ci` in this directory if `package.json`/`package-lock.json`
-   changed (`node_modules` is derived, `package-lock.json` is committed
-   — `npm ci` installs the exact versions it pins, rather than
-   re-resolving and potentially picking up something newer/broken).
+2. Runs `npm install` in this directory if `package.json` changed.
+   `package-lock.json` is not committed, so a fresh checkout takes the newest
+   versions that `package.json` allows. A lock file left in your checkout
+   keeps the versions it lists; delete it to move to newer ones.
 3. Runs `npm run build` here, which invokes webpack. Webpack writes
    `index.html`, `bundle.js`, `style.css`, `sw.js`, `version`, and
    `res/` (manifest, icons, fonts, the tafsir edition list) directly
@@ -49,7 +49,7 @@ You can also run webpack directly from here for iterating on the UI
 `make web`, or copied there manually, for the app to actually load):
 
 ```sh
-npm ci
+npm install
 npm run build       # -> ../../build/web/
 npm run watch       # rebuild on change, no server (serve build/web/ yourself)
 ```
@@ -117,7 +117,8 @@ only import from the ones to its right in this list:
 
 `public/` holds everything that isn't a JS module:
 
-- `index.html` — a template; webpack injects the built `<script>` tag
+- `index.html` — a template; `IndexHtmlPlugin` in `webpack.config.js` adds the
+  bundle's `<script>` tag and the `?v=` tags
 - `style.css` — served from the site root (`build/web/style.css`)
 - `sw.js` — the service worker; loaded directly by the browser
 - `res/` — manifest, icons, fonts, and the tafsir edition list; copied
