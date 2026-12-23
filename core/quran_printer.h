@@ -16,6 +16,9 @@ QURAN_API int    quran_line_plan(int page, int line, const wchar_t *text,
                                  float *frac, int *slots, int max_slots);
 size_t fwprint_page(FILE *f, int page, bool simple, bool just);
 
+// The pages [*p_start, *p_end) that swprint_sura() and fwprint_sura() print,
+// for a front end that goes through them one at a time.
+void quran_sura_pages(int sura, int *p_start, int *p_end);
 size_t swprint_sura(wchar_t *out, int sura, bool simple, bool just);
 size_t fwprint_sura(FILE *f, int sura, bool simple, bool just);
 size_t wprint_index(wchar_t *out, size_t size);

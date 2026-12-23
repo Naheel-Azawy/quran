@@ -8,7 +8,13 @@
 #include "quran_core.h"
 #include "quran_printer.h"
 
+#ifdef QURAN_TEXT_EXTERNAL
+// Small targets: these are not worth their stack. Nothing here is reentrant in
+// a way that would reuse one (justify_line's inner call takes the other path).
+#define WCHAR_MALLOC(name, count) static wchar_t name[count]
+#else
 #define WCHAR_MALLOC(name, count) wchar_t name[count]
+#endif
 #define WCHAR_FREE(ptr) ((void) 0)
 
 // TODO: stop using printf
@@ -705,7 +711,7 @@ size_t fwprint_page(FILE *f, int page, bool simple, bool just) {
     return len;
 }
 
-static void sura_pages_range(int *p_start, int *p_end, int sura) {
+void quran_sura_pages(int sura, int *p_start, int *p_end) {
     quran_loc_t loc_start = QURAN_LOC(sura, 0);
     quran_loc_t loc_end   = QURAN_LOC(sura + 1, 0);
     int p;
@@ -728,7 +734,7 @@ static void sura_pages_range(int *p_start, int *p_end, int sura) {
 
 size_t swprint_sura(wchar_t *out, int sura, bool simple, bool just) {
     int p_start, p_end;
-    sura_pages_range(&p_start, &p_end, sura);
+    quran_sura_pages(sura, &p_start, &p_end);
     size_t len = 0;
     for (int p = p_start; p < p_end; ++p) {
         len += swprint_page(len + out, p, simple, just);
@@ -741,7 +747,7 @@ size_t swprint_sura(wchar_t *out, int sura, bool simple, bool just) {
 
 size_t fwprint_sura(FILE *f, int sura, bool simple, bool just) {
     int p_start, p_end;
-    sura_pages_range(&p_start, &p_end, sura);
+    quran_sura_pages(sura, &p_start, &p_end);
     size_t len = 0;
     for (int p = p_start; p < p_end; ++p) {
         len += fwprint_page(f, p, simple, just);

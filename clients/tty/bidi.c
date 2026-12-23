@@ -37,7 +37,12 @@ size_t bidi_visual(const wchar_t *in, size_t len, wchar_t *out,
         FriBidiParType base = force_rtl ? FRIBIDI_PAR_RTL : FRIBIDI_PAR_ON;
         size_t n = 0;
         for (size_t i = 0; i < len; ++i) l[i] = (FriBidiChar) in[i];
-        fribidi_log2vis(l, (FriBidiStrIndex) len, &base, v, NULL, NULL, NULL);
+        // 0 means out of memory (small targets): leave the text as it is
+        if (len > 0 && !fribidi_log2vis(l, (FriBidiStrIndex) len, &base, v,
+                                        NULL, NULL, NULL)) {
+            wmemcpy(out, in, len);
+            return len;
+        }
         for (size_t i = 0; i < len; ++i) {
             if (v[i] == 0xFEFF) continue; // filler left by a lam-alef ligature
             out[n++] = (wchar_t) v[i];

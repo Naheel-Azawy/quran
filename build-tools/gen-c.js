@@ -174,7 +174,7 @@ function mk_c_data(q, lut) {
     let h = '#include "../core/quran_defs.h"\n\n';
     let c = `${h}`;
 
-    c += "quran_t quran = {\n\n";
+    c += "QURAN_CONST quran_t quran = {\n\n";
 
     c += `.tanzil_copyright = ${JSON.stringify(q.tanzilCopyright)},\n\n`;
 
@@ -248,6 +248,12 @@ function mk_c_data(q, lut) {
     c += "},\n\n";
 
     h += `#define QURAN_TEXT_LEN ${data.length}\n`;
+    let longest = 0;
+    for (let j = 0; j < endings_a.length; ++j) {
+        longest = Math.max(longest, endings_a[j] - (j ? endings_a[j - 1] : 0));
+    }
+    h += `#define QURAN_AYA_MAX_LEN ${longest}\n`;
+    c += "#ifndef QURAN_TEXT_EXTERNAL\n";
     c += ".text = {\n";
     for (let j = 0; j < data.length; ++j) {
         c += data[j];
@@ -258,10 +264,14 @@ function mk_c_data(q, lut) {
         }
     }
     c += "},\n";
+    c += "#endif\n";
 
     c += "};\n";
 
-    return [c, h];
+    // the same text on its own, for targets that keep it outside the program
+    const bin = Uint8Array.from(data, d => parseInt(d, 16));
+
+    return [c, h, bin];
 }
 
 function main() {
@@ -270,7 +280,7 @@ function main() {
     const lut_big = mk_lut_big(lut);
     const [c, h] = mk_c(lut, lut_big);
     const j = mk_json(lut);
-    const [c_data, h_data] = mk_c_data(q, lut);
+    const [c_data, h_data, text_bin] = mk_c_data(q, lut);
     // console.log(lut);
     // console.log(lut_big);
     // console.log(c);
@@ -279,6 +289,7 @@ function main() {
     fs.writeFileSync(at("build/lut.h"), h);
     fs.writeFileSync(at("build/data.c"), c_data);
     fs.writeFileSync(at("build/data.h"), h_data);
+    fs.writeFileSync(at("build/text.bin"), text_bin);
 }
 
 main();

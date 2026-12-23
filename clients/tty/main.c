@@ -9,9 +9,13 @@
 
 #include "../../core/quran_core.h"
 #include "../../core/quran_printer.h"
+#ifdef USE_FRIBIDI
 #include "bidi.h"
+#endif
 #include "about.h"
+#ifndef QURAN_NO_TUI // defined by builds without the interactive reader
 #include "tui.h"
+#endif
 #include "../../build/version.h"
 
 // Quran text goes out through the functions below. By default it is run
@@ -22,10 +26,17 @@
 // logical order, for a terminal that does bidi itself.
 #define CLI_WIDTH 75
 
+#ifdef USE_FRIBIDI
 static bool    cli_bidi = true;
-static wchar_t cli_line[4096];
+static wchar_t cli_line[2048]; // the longest aya is about 1200 characters
 static size_t  cli_len;
+#endif
 
+// A page or the index as rendered, before it goes out. Static and shared:
+// buffers of this size do not belong on the stack of a small target.
+static wchar_t cli_text[QURAN_PAGE_MAX_WCHARS + 1024]; // the index is the longer
+
+#ifdef USE_FRIBIDI
 // One display line: reordered, padded if right to left, newline added.
 static void cli_emit(const wchar_t *s, size_t n) {
     wchar_t vis[BIDI_MAX];
@@ -80,13 +91,19 @@ static void cli_putc(wchar_t c) {
     cli_line[cli_len++] = c;
 }
 
+#else
+static void cli_putc(wchar_t c) { putwchar(c); }
+#endif
+
 static void cli_puts(const wchar_t *s) {
     for (; *s; ++s) cli_putc(*s);
 }
 
 // A last line without a newline of its own.
 static void cli_flush(void) {
+#ifdef USE_FRIBIDI
     if (cli_bidi && cli_len > 0) cli_end_line();
+#endif
 }
 
 void read_wchar_test() {
@@ -128,12 +145,14 @@ void print_aya(int sura, int aya, bool simple) {
 
 void print_sura(int sura, bool simple, bool list) {
     if (!list) {
-        // swprint_sura takes no size; the whole book is an upper bound for any sura
-        wchar_t *buf = malloc(QURAN_PAGES * QURAN_PAGE_MAX_WCHARS * sizeof *buf);
-        if (!buf) return;
-        swprint_sura(buf, sura, simple, true);
-        cli_puts(buf);
-        free(buf);
+        // one page at a time, so a small target can print any sura
+        int p_start, p_end;
+        quran_sura_pages(sura, &p_start, &p_end);
+        for (int p = p_start; p < p_end; ++p) {
+            swprint_page(cli_text, p, simple, true);
+            cli_puts(cli_text);
+            if (p != p_end - 1) cli_putc(L'\n');
+        }
         return;
     }
 
@@ -145,9 +164,8 @@ void print_sura(int sura, bool simple, bool list) {
 
 void print_page(int page, bool simple, bool list) {
     if (!list) {
-        wchar_t buf[QURAN_PAGE_MAX_WCHARS];
-        swprint_page(buf, page, simple, true);
-        cli_puts(buf);
+        swprint_page(cli_text, page, simple, true);
+        cli_puts(cli_text);
         return;
     }
 
@@ -336,12 +354,22 @@ void print_about(void) {
 }
 
 void help(char *bin) {
+#ifdef QURAN_NO_TUI
+    wprintf(L"Usage: %s [-slpafixhbA] [SURA]\n", bin);
+    wprintf(L"Version %s\n", QURAN_VERSION);
+    wprintf(L"  (no arguments)   print a random page\n");
+#else
     wprintf(L"Usage: %s [-slpafixhtbA] [SURA]\n", bin);
     wprintf(L"Version %s\n", QURAN_VERSION);
     wprintf(L"  (no arguments)   interactive reader, same as -t\n");
     wprintf(L"  -t [PAGE]        interactive reader; opens PAGE, default the last viewed\n");
+#endif
+#ifdef USE_FRIBIDI
     wprintf(L"  -b               no fribidi: print text in logical order, for a terminal\n");
     wprintf(L"                   that does bidi itself. Default: reordered, wrapped at %d\n", CLI_WIDTH);
+#else
+    wprintf(L"  -b               accepted; text is always printed in logical order here\n");
+#endif
     wprintf(L"  -s               simple text; no tashkeel\n");
     wprintf(L"  -l               print as a simple list\n");
     wprintf(L"  -p <PAGE>        print a page\n");
@@ -354,6 +382,14 @@ void help(char *bin) {
     wprintf(L"\n");
     exit(EXIT_FAILURE);
 }
+
+// Arguments come from the user: each is checked before it indexes the text.
+static int bad_args(const char *what) {
+    wprintf(L"%s\n", what);
+    return EXIT_FAILURE;
+}
+
+static bool valid_sura(int sura) { return sura >= 0 && sura < QURAN_SURAS; }
 
 int main(int argc, char **argv) {
     if (!setlocale(LC_ALL, "en_US.UTF-8") && !setlocale(LC_ALL, "C.UTF-8"))
@@ -373,6 +409,9 @@ int main(int argc, char **argv) {
 
     int opt;
     while ((opt = getopt(argc, argv, "slpafixhtbA")) != -1) {
+#ifdef QURAN_NO_TUI
+        if (opt == 't') return bad_args("There is no interactive reader in this build");
+#endif
         switch (opt) {
         case 's': simple = true; break;
         case 'l': list   = true; break;
@@ -392,8 +431,13 @@ int main(int argc, char **argv) {
         args[i] = argv[optind];
     }
 
+#ifdef USE_FRIBIDI
     cli_bidi = !no_bidi && bidi_compiled();
+#else
+    (void) no_bidi;
+#endif
 
+#ifndef QURAN_NO_TUI
     // no arguments on a terminal: the interactive reader
     if (argc == 1 && isatty(STDIN_FILENO) && isatty(STDOUT_FILENO)) tui = true;
 
@@ -406,17 +450,20 @@ int main(int argc, char **argv) {
         };
         return tui_run(&opts);
     }
+#else
+    (void) tui;
+#endif
 
     if (about) { // about text
         print_about();
     } else if (exp) { // experimental
         foo();
     } else if (index) { // list pages, suras, and juzus
-        wchar_t buf[8192];
-        wprint_index(buf, sizeof buf / sizeof *buf);
-        cli_puts(buf);
+        wprint_index(cli_text, sizeof cli_text / sizeof *cli_text);
+        cli_puts(cli_text);
     } else if (find) { // search for target text
         char *target = args[0];
+        if (target == NULL) return bad_args("-f needs the text to find");
         size_t len = strlen(target);
         wchar_t wtarget[QURAN_LINE_MAX_WCHARS];
         if (len >= QURAN_LINE_MAX_WCHARS) {
@@ -425,20 +472,26 @@ int main(int argc, char **argv) {
             return EXIT_FAILURE;
         }
         len = mbstowcs(wtarget, target, len);
+        if (len == (size_t) -1) return bad_args("Search text is not valid UTF-8");
         // mbstowcs does not guarantee a terminator when it stops at the
         // size limit rather than the source's own null byte
         wtarget[len] = L'\0';
         quran_search(wtarget, true, NULL, main_onmatch);
     } else if (page) { // one page
-        int page = atoi(args[0]) - 1;
+        int page = args[0] ? atoi(args[0]) - 1 : -1;
+        if (page < 0 || page >= QURAN_PAGES) return bad_args("-p needs a page from 1 to 604");
         print_page(page, simple, list);
     } else if (aya) { // one aya
+        if (args[0] == NULL || args[1] == NULL) return bad_args("-a needs a sura and an aya");
         int sura = atoi(args[0]) - 1;
+        if (!valid_sura(sura)) return bad_args("Suras are numbered 1 to 114");
         int aya  = atoi(args[1]) - 1;
-        if (aya < 0) aya = quran.sura_ayas[sura] + aya + 1;
+        if (aya < 0) aya = quran.sura_ayas[sura] + aya + 1; // -1 is the last, -2 the one before
+        if (aya < 0 || aya >= quran.sura_ayas[sura]) return bad_args("The sura has no such aya");
         print_aya(sura, aya, simple);
     } else if (args[0] != NULL) { // sura
         int sura = atoi(args[0]) - 1;
+        if (!valid_sura(sura)) return bad_args("Suras are numbered 1 to 114");
         print_sura(sura, simple, list);
     } else { // random page
         srand(time(NULL));

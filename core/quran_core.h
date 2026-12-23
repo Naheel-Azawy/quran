@@ -12,6 +12,12 @@ bool quran_is_tashkeel(wchar_t c);
 bool quran_is_stop_sign(wchar_t c);
 wchar_t quran_simplify_char(wchar_t c);
 
+#ifdef QURAN_TEXT_EXTERNAL
+// Provided by the client: copies len encoded characters of the text, starting
+// at index offset, to dst.
+void quran_text_fetch(size_t offset, quran_chr_t *dst, size_t len);
+#endif
+
 QURAN_API size_t quran_read(int sura, int aya, quran_chr_t **out);
 QURAN_API size_t quran_read_wchar(int sura, int aya, wchar_t *out, size_t len_max, bool simple);
 

@@ -43,6 +43,16 @@
                             (chr > QURAN_TXT_MAX || chr < QURAN_TXT_MIN) ? 0 : \
                             quran_txt_lut[chr - QURAN_TXT_MIN])
 
+// Embedded targets whose internal flash cannot hold the text (see
+// clients/stm32f4) define QURAN_TEXT_EXTERNAL: quran_t then has no text member,
+// its tables are const (they stay in flash), and quran_read() gets each aya
+// through quran_text_fetch(), which the client provides.
+#ifdef QURAN_TEXT_EXTERNAL
+#define QURAN_CONST const
+#else
+#define QURAN_CONST
+#endif
+
 typedef uint32_t quran_chr_utf16_t;
 typedef uint8_t  quran_chr_t;
 typedef uint16_t quran_loc_t;
@@ -68,9 +78,11 @@ typedef struct {
     uint16_t     sura_ayas[QURAN_SURAS];
     size_t       endings_s[QURAN_SURAS];
     size_t       endings_a[QURAN_AYAS_LEN];
+#ifndef QURAN_TEXT_EXTERNAL
     quran_chr_t  text[QURAN_TEXT_LEN];
+#endif
 } quran_t;
 
-extern quran_t quran;
+extern QURAN_CONST quran_t quran;
 
 #endif // QURAN_DEFS_H_

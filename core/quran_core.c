@@ -37,7 +37,22 @@ size_t quran_read(int sura, int aya, quran_chr_t **out) {
     size_t start_s = (sura          == 0) ? 0 : quran.endings_s[sura - 1];
     size_t start_a = (start_s + aya == 0) ? 0 : quran.endings_a[start_s + aya - 1];
     size_t end_a   = quran.endings_a[start_s + aya];
+#ifdef QURAN_TEXT_EXTERNAL
+    // The aya is copied into one buffer: *out is good until a call for a
+    // different aya. (quran_search's callback reads the aya it was given,
+    // which leaves the buffer as it is.)
+    if (out != NULL) {
+        static quran_chr_t buf[QURAN_AYA_MAX_LEN];
+        static size_t      held = (size_t) -1;
+        if (held != start_a) {
+            quran_text_fetch(start_a, buf, end_a - start_a);
+            held = start_a;
+        }
+        *out = buf;
+    }
+#else
     if (out != NULL) *out = quran.text + start_a;
+#endif
     return end_a - start_a;
 }
 

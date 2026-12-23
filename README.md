@@ -20,7 +20,7 @@ WebAssembly; the Android app is a small Java wrapper around the web UI.
     data/         source texts and hand-kept tables
     about/        about text (en, ar), shared by every client
     build-tools/  data -> JSON -> C generators
-    clients/      tty, web, android
+    clients/      tty, web, android, stm32f4 (BlackPill over a UART)
     fonts/        the me_quran font patch
     docs/         architecture.md, data-sources.md
 

@@ -30,7 +30,7 @@ build/.gen-c.stamp: build-tools/gen-c.js build/quran.json data/curated/line_brea
 	node build-tools/gen-c.js
 	touch $@
 
-build/lut.h build/data.h build/lut.c build/data.c: build/.gen-c.stamp
+build/lut.h build/data.h build/lut.c build/data.c build/text.bin: build/.gen-c.stamp
 
 build/lut.o: build/lut.c
 	gcc $(FLAGS) -c $< -o build/lut.o

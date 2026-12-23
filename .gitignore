@@ -39,3 +39,6 @@ Thumbs.db
 
 # Logs and scratch
 *.log
+
+# PlatformIO
+.pio/
