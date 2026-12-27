@@ -1,8 +1,8 @@
 # me_quran patch
 
 `me_quran.woff2` in `clients/web/public/res/fonts/` is `inputs/me_quran.orig.ttf` plus extra GPOS rules, then slimmed by `slim.py`. The original
-font stacks marks at fixed anchors and has no `kern` feature, so some mark combinations overlap and some
-letter pairs are spaced widely.
+font stacks marks at fixed anchors and has no `kern` feature, so some mark combinations overlap and
+unjoined letters are spaced widely. The patch fits both to the printed Madinah mushaf.
 
 License of the original (name table): "Typeface and data (c) 2005, Meor Ridzuan. Free for non commercial use.
 Other use, contact meory@yahoo.com". The patched copy carries the same terms.
@@ -10,57 +10,88 @@ Other use, contact meory@yahoo.com". The patched copy carries the same terms.
 ## Layout
 
     fonts/inputs/    me_quran.orig.ttf, the original, never edited
-    fonts/rules/     rules.json (solve.py, solve2.py), kern.json (kern.py), manual.json (by hand)
+    fonts/rules/     rules.json (solve.py, solve2.py), print.json (print_fit.py), tatweel.json and
+                     manual.json (by hand)
     fonts/scripts/   the scripts below; paths.py says where everything is
+    fonts/ref/       downloaded, not committed: the printed page fonts (about 200 MB)
     fonts/out/       generated, not committed: me_quran.patched.ttf
 
 The scripts work from any directory.
 
 ## Rebuild
 
-    pip install fonttools uharfbuzz numpy scipy pillow
-    python3 scripts/kern.py 300        # narrower space before isolated ain     -> rules/kern.json (run before solve.py)
-    rm rules/rules.json; python3 scripts/solve.py 10   # mark rules inside one letter cluster -> rules/rules.json (starts empty)
-    python3 scripts/solve2.py 10       # marks of neighbouring letters          -> rules/rules.json (extended)
+    pip install fonttools uharfbuzz numpy scipy pillow shapely brotli
     python3 scripts/patch.py           # inputs/me_quran.orig.ttf + rules -> out/me_quran.patched.ttf
-    python3 scripts/verify.py          # compare both fonts over the whole text
-    python3 scripts/slim.py            # -> clients/web/public/res/fonts/me_quran.woff2 (needs: pip install brotli)
+    python3 scripts/slim.py            # -> clients/web/public/res/fonts/me_quran.woff2
 
-`solve.py` starts from an empty rules.json; `solve2.py` extends it. `rules/rules.json` and `rules/kern.json` are
-committed, so `patch.py` alone reproduces the font.
+The rules are committed, so these two are enough. To make the rules again (about 10 minutes on two cores):
+
+    python3 scripts/print_compare.py fetch                          # the printed fonts -> ref/, aligned with the text
+    python3 -c "import sys; sys.path.insert(0, 'scripts'); import patch; patch.build({'marks': []}).save('/tmp/bare.ttf')"
+    python3 scripts/print_compare.py measure /tmp/bare.ttf /tmp/bare.pkl 4
+    python3 scripts/print_fit.py /tmp/bare.pkl                      # -> rules/print.json
+    rm rules/rules.json; python3 scripts/solve.py 10                # marks of one letter      -> rules/rules.json
+    python3 scripts/solve2.py 8                                     # clearance, plain and stretched (slow, see below)
+    python3 scripts/patch.py; python3 scripts/verify.py; python3 scripts/slim.py
+
+    python3 scripts/print_compare.py measure out/me_quran.patched.ttf /tmp/new.pkl
+    python3 scripts/print_compare.py report /tmp/new.pkl /tmp/worst.json   # how far from print, word by word
+
+If the width of the words changes, check `pageTextEm` in `clients/web/src/engine/layout.js`.
+
+`solve.py` starts from an empty rules.json; `solve2.py` extends it. `print.json` must exist first.
+`solve2.py N WORDS.json` takes a list of stretched words instead of generating every possible one. The committed rules were made
+from the lines the web app draws on all 604 pages in both layouts (56,000 forms), which is faster and gives fewer rules.
 
 ## What the patch does
 
 * **Mark rules** (`rules.json`): one `ChainContextPos` lookup, added to the `mkmk` feature after the
   existing lookups. Each rule matches a letter with its marks by glyph sequence and moves single marks with
-  a `SinglePos` lookup. Marks of neighbouring letters must keep `MIN_GAP` (140 units) of clear space: a rule then also
-  names the two neighbouring clusters as backtrack and lookahead, which a rule does not consume, so rules
-  of neighbouring letters never block each other. Marks that touch are moved apart sideways, half each
-  (up to 28 px of 8 units each); if that is not enough one of them also moves up. Moves are the smallest ones that clear the
-  overlap, in 8 unit steps, and never put a mark further into its own letter.
+  a `SinglePos` lookup. `solve.py` separates marks of one letter. `solve2.py` then holds every mark to the
+  clearances below. The neighbour in the way, and the tatweel after a stretched letter, are context
+  (backtrack, lookahead), which a rule does not consume, so rules of neighbouring letters never block each other.
 * **Displaced marks**: HarfBuzz orders a sukun after a stop sign, and the font then stacks the sukun on top of
   the sign (y = 3345). The rule puts the sukun back where it sits alone and lowers the sign to its usual
   clearance above it (مَنْۜ, عِوَجَا, مَالِيَهْۜ).
-* **Spacing** (`kern.json`, calibrated by `kern.py` on the measured ink distance: median 300 units, never closer than 100 units between a letter and the other letter or its marks): a `kern` feature. Right to left, the advance of the left letter sets the
-  distance to its right neighbour, so the rule shortens the advance of isolated ain after a non-joining
-  letter (backtrack = that letter, marks skipped). A PairPos with a value on the second glyph is not used:
-  HarfBuzz would skip the second glyph as the first glyph of the next pair.
+
+## Closer to print (print.json)
+
+`print_compare.py` compares the font with the QCF V2 page fonts of the King Fahd Complex, as used by quran.com:
+one font per page, one glyph per word. They are measured only. No outline is copied, and they are not
+part of this project. Each word is split into letter bodies, dots and marks in both fonts, the parts are matched, and
+positions are compared. What is fitted (`print_fit.py`):
+
+* **Mark heights** (`letters`, `marks`, `stacked`): medians per letter form and per mark, written into the
+  anchors the font already has, so they cost no bytes. The sideways position is fitted only for letters that stand
+  alone: inside joined letters print stretches the connections, so there is nothing to compare with.
+* **Letter spacing** (`kern`, `kern_marks`): the gap after unjoined letters. The target is the median gap in print
+  less 65 units, because the strokes of me_quran are that much thicker. The second list holds the exceptions,
+  where the marks of the two letters need more room.
+* **Dagger alef after a fatha** (`alef`): it stands to the left of the letter, lower than the fatha, and the
+  next letter leaves room for it (`ALEF_NEXT`). In دٰر of 2:72 it is placed by hand instead, see below.
+
+* **Clearance** (`clearance.py`): medians alone bring some marks too close, so the anchors are also held to minimum
+  distances: 100 units from dots, 80 from letters and from other marks. In print 1 mark in 100 is closer than about
+  100 to a dot and 85 to a letter. This is tested for each letter plain and with 1 to 3 tatweel, because
+  tatweel slides the marks sideways (a kasra, for example, under the dot of a beh). `clearance.py FONT.ttf` lists what is
+  closer. A few words have no room, mostly tanween inside a final ain or hah and marks between a tah and an alef;
+  there the mark goes to the clearest place found.
+
+Not fitted, because they are outlines and not positions: stroke weight, dot and mark size, stacked ligatures
+(لم, لح), the choice between short and long kaf, and stretched finals.
 
 ## Tools
 
-* `cases.py`                  counts words per problem case before and after, picks examples (/tmp/cases.json)
+* `clearance.py [FONT...] [WORDS.json]`  marks closer to a dot, a letter or a mark than the limits
+* `verify.py [FONT...]`       marks that touch each other or lie on a letter, over the whole text
 * `audit.py FONT [OUT.json]`  mark overlaps, sign heights and pair gaps over `data/source/quran-uthmani.txt`
 * `gaps.py FONT`              clearance of each stop sign over the ink beneath it
 * `sheet.py FONT OUT.png WORD...`, `compare.py OUT.png WORD...`  render in Chrome (playwright)
 
 ## Not changed
 
-* 2 places where marks of neighbouring letters are still closer than `MIN_GAP` (no overlap).
 * Stop sign height: signs sit at a fixed height above short letters (for example ٱلْمُنكَرِۗ). This is the
   font's design; only the displaced cases above were changed.
-* Other wide pairs (initial kaf before reh, zain or waw; some isolated forms). Isolated ain after dal and
-  thal keeps a wider gap (about 530-650 units): closing it further would put ink within 100 units of the
-  neighbour's marks.
 
 ## Digits and braces (glyphs.py)
 
@@ -80,7 +111,7 @@ committed, so `patch.py` alone reproduces the font.
 
 ## Size (slim.py)
 
-The original is 460 KB and the patched font 508 KB. The shipped `me_quran.woff2` is about 40 KB.
+The original is 460 KB and the patched font about 540 KB. The shipped `me_quran.woff2` is about 51 KB.
 
 - The Visual TrueType source tables (TSIV, TSIP, TSIS, TSID) are about 390 KB of the file. They are editor data, not used for rendering.
 - The font is subset to the characters of `data/source/*.txt` and `data/curated/*.txt`, the non-ASCII characters in the UI sources (`clients/web/src/**/*.js`, `public/*.html`, `public/res/*.svg`), the ten Arabic-Indic digits, the ornate braces, U+06DD, U+06DE and the joiners. Glyphs reached through GSUB are kept by closure and every layout feature is kept.

@@ -8,9 +8,9 @@
 //
 // Every value can be changed without rebuilding, to compare settings:
 //
-//   - in the address bar:  ?em=27.9&squeeze=0.05&hard=0.25&slack=0.1&tatweel=3&share=0.8&pad=1&narrow=0&fitdebug=1
+//   - in the address bar:  ?em=26.4&squeeze=0.05&hard=0.25&slack=0.1&tatweel=3&share=0.8&pad=1&narrow=0&fitdebug=1
 //   - from the console (also on Android through chrome://inspect), which stores
-//     the values and reloads:  quranLayout.set({ pageTextEm: 27.9 })
+//     the values and reloads:  quranLayout.set({ pageTextEm: 26.4 })
 //     and  quranLayout.reset()  to go back to the defaults.
 //
 // Address bar values win over stored ones, stored ones over the defaults.
@@ -19,9 +19,11 @@ import { storage } from "../lib/native-bridge.js";
 
 const DEFAULTS = {
     // Width of the text block of one page. Natural (unstretched) lines of the
-    // book are at most about 27.9 em wide in me_quran, so with 27.9 or more no
-    // line is ever squeezed; below that the few widest lines are.
-    pageTextEm: 26.5,
+    // book are at most about 26.3 em wide in me_quran, so with 26.4 or more no
+    // line is ever squeezed; below that the few widest lines are. This goes
+    // with the letter spacing of the font (fonts/rules/print.json): measure
+    // again when that changes.
+    pageTextEm: 25.3,
 
     // Largest horizontal squeeze applied to a line that is still too wide, as
     // a fraction (0.05 = 5%). A line needing more overflows by the rest.
@@ -58,14 +60,14 @@ const DEFAULTS = {
 // Applied on top of the defaults when the window is at most NARROW_MAX_PX wide
 // (a phone held upright), where the font size is set by the page width: every
 // em taken off the page is about 4% more font. The few widest lines of the
-// book are squeezed a little more for it (about 0.5% of all lines at 25 em).
+// book are squeezed a little more for it (about 0.5% of all lines at 23.9 em).
 // Stored and address-bar values still win; ?narrow=0 switches this off.
 // (The page border is dropped by a media query in style.css, not decided here:
 // it follows the window as it is turned, and never applies to two pages.)
 // Decided once, when the page loads.
 const NARROW_MAX_PX = 600;
 const NARROW = {
-    pageTextEm:    25,
+    pageTextEm:    23.9,
     pagePaddingEm: 0.4,
     maxSqueeze:    0.10,
 };

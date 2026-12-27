@@ -8,6 +8,8 @@ package-lock.json
 
 # Fonts: me_quran.patched.ttf is made by fonts/scripts/patch.py.
 /fonts/out/
+# The printed page fonts it is compared with, downloaded by print_compare.py.
+/fonts/ref/
 
 # Python
 __pycache__/

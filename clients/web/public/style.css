@@ -19,7 +19,7 @@
     /* Width of the text block of one page, in em; layout.js sets it from its
        configuration. #output is sized from it (a page box is the text plus
        1em of padding, see .page) and fit.js fits every line to it. */
-    --page-text-em: 26.5;
+    --page-text-em: 25.3;
     --page-pad-em:  1;
     --vp-gap:       20px;
 }

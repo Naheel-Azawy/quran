@@ -5,7 +5,7 @@ import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fontlib import *
 from patch import build
 import os
-KERN = {"kern": json.load(open(KERN_JSON))} if os.path.exists(KERN_JSON) else {}
+KERN = {"print": json.load(open(PRINT_JSON))} if os.path.exists(PRINT_JSON) else {}
 
 IN_CLUSTER_MIN = 25      # px of shared ink that counts as a collision
 STEP = 3                 # px (24 units) per search step

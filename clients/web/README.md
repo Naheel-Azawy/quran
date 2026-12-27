@@ -146,13 +146,13 @@ fragments sharing `data-sura`/`data-aya` (hover, blink and playback
 highlighting apply to all fragments).
 
 The page text width is in em, so the shape does not depend on font size.
-Defaults: `pageTextEm` 26.5, `maxSqueeze` 0.05, `fitSlackEm` 0.1,
+Defaults: `pageTextEm` 25.3, `maxSqueeze` 0.05, `fitSlackEm` 0.1,
 `maxTatweelPerSlot` 3, `tatweelShare` 0.8. Precedence: URL parameters,
 then local storage key `quran-layout`, then defaults.
 
 | URL parameter | Setting |
 |---|---|
-| `?em=27.9` | `pageTextEm` (27.9 needs no squeeze at all; 26.5 squeezes at most a few lines by under 5%) |
+| `?em=26.4` | `pageTextEm` (26.4 needs no squeeze at all; 25.3 squeezes at most a few lines by under 5%) |
 | `squeeze=` | `maxSqueeze` |
 | `hard=` | `maxSqueezeHard`, the most `verifyPage` may squeeze a line that would otherwise be cut off (default 0.25) |
 | `slack=` | `fitSlackEm` |
@@ -171,7 +171,7 @@ The page border is dropped by a media query (at most 600 px wide, one page), so
 it follows the window live: a phone turned sideways, or a two-page spread, has
 the border back.
 
-Console: `quranLayout.set({pageTextEm: 27.9})` (stores and reloads),
+Console: `quranLayout.set({pageTextEm: 26.4})` (stores and reloads),
 `quranLayout.reset()`, `quranLayout.get()`.
 
 ## Interface
