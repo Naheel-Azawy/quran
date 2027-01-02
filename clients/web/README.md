@@ -96,6 +96,7 @@ only import from the ones to its right in this list:
 | `engine/layout.js` | Page-width configuration (`pageTextEm` etc.), URL/storage overrides, `quranLayout` console API |
 | `app/recovery.js` | Start-up watchdog and reset of service workers and caches if loading fails |
 | `components/viewpager.js` | The swipeable pager widget; each group sits in a `.vp-cell` whose gap (`--vp-gap`, 20px in `style.css`) and divider line show only while swiping. Only the visible group is rendered synchronously; the neighbours are built one per idle slice after a slide settles, a new swipe can grab a slide that is still animating, and a quick flick turns the page even when short |
+| `lib/highlight.js` | Marks the matched part of a search result without breaking the joined letters |
 | `app/navigation.js` | Sura index list, jump to a page or an aya (`2:255`, `البقرة 255` in the menu search box), and search UI |
 | `app/audio.js` | Recitation playback: servers/readers; per-ayah mode (everyayah: crossfaded auto-advance, early advance at trailing silence) and whole-sura mode (mp3quran: seek by timings) |
 | `app/about.js` | About page: loads `about/about.<lang>.txt` (copied from the top-level `about/` by webpack, listed in `sw.js`), builds headings, paragraphs and notices, turns web addresses into links |

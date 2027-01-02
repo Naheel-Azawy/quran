@@ -8,7 +8,7 @@ FLAGS_COMMON = -O3
 FLAGS = -Wall $(FLAGS_COMMON)
 
 # Sources of the C library, for clients that compile it.
-CORE_SRC = core/quran_core.c core/quran_printer.c
+CORE_SRC = core/quran_core.c core/quran_search.c core/quran_printer.c
 CORE_HDR = core/quran_defs.h core/quran_core.h core/quran_printer.h
 
 # The generators' npm packages.
@@ -38,3 +38,13 @@ build/lut.o: build/lut.c
 build/data.o: build/data.c
 	gcc $(FLAGS) -c $< -o build/data.o
 
+
+# Checks the search against the whole text, see core/test/search_check.py.
+# `make search-check WORDS=words` also checks every word (some minutes).
+build/search_driver: core/test/search_driver.c $(CORE_HDR) $(CORE_SRC) build/lut.c build/data.c
+	gcc $(FLAGS) $< $(CORE_SRC) build/lut.c build/data.c -o $@
+
+search-check: build/search_driver
+	python3 core/test/search_check.py build/search_driver $(WORDS)
+
+.PHONY: search-check

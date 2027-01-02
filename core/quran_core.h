@@ -79,11 +79,32 @@ QURAN_API int quran_page_header_juzu(int page);
 // other aya. Either pointer may be NULL.
 QURAN_API int quran_sajda_span(int sura, int aya, int *first, int *last);
 
-// Finds target within single ayas (a match never spans two), left to right and
-// without overlapping; start/end are indices of its first and last character in
-// the aya's text. Returns the number of matches; an empty target matches nothing.
-int quran_search(wchar_t *target, bool simple, void *user,
+// ---------- search (quran_search.c) ----------
+//
+// Finds target within single ayas: a match never spans two, and matches do not
+// overlap. With simple == true the target may be typed in the Uthmani or the modern
+// spelling, with or without marks (the rules are at the top of quran_search.c).
+// The marks and hamzas that were typed must agree with the text. If nothing is found
+// the marks are ignored, then the form of the hamzas, then missing hamzas and spaces. A space at either end of
+// target asks for the start or the end of a word. With simple == false the
+// characters of the text must be the same.
+//
+// onmatch gets the match number from 1, the aya, and the indices in its text of
+// the first and the last letter matched (a letter can be a mark, like the
+// small alef). Returns the number of matches; an empty target matches nothing.
+int quran_search(const wchar_t *target, bool simple, void *user,
                  void (*onmatch)(int i, quran_loc_t loc, int start, int end, void *user));
-QURAN_API int quran_search_locs(quran_loc_t *locs, wchar_t *target, bool simple);
+
+// The ayas that match, each once. locs may be NULL to only count them.
+QURAN_API int quran_search_locs(quran_loc_t *locs, const wchar_t *target, bool simple);
+
+// Fixed layout (3 x uint16) so JavaScript can read an array of these.
+typedef struct {
+    uint16_t loc;        // QURAN_LOC of the aya
+    uint16_t start, end; // characters start to end - 1 of its text, marks included
+} quran_match_t;
+
+// Every match, in order. Writes at most max (out may be NULL) and returns how many there are.
+QURAN_API int quran_search_matches(quran_match_t *out, int max, const wchar_t *target, bool simple);
 
 #endif // QURAN_CORE_H_

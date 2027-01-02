@@ -39,7 +39,7 @@ size_t quran_read(int sura, int aya, quran_chr_t **out) {
     size_t end_a   = quran.endings_a[start_s + aya];
 #ifdef QURAN_TEXT_EXTERNAL
     // The aya is copied into one buffer: *out is good until a call for a
-    // different aya. (quran_search's callback reads the aya it was given,
+    // different aya. (a quran_search callback reads the aya it was given,
     // which leaves the buffer as it is.)
     if (out != NULL) {
         static quran_chr_t buf[QURAN_AYA_MAX_LEN];
@@ -180,77 +180,6 @@ int quran_page_header_sura(int page) {
 int quran_page_header_juzu(int page) {
     if (page < 0 || page >= QURAN_PAGES) return -1;
     return quran.page_header_juzu[page];
-}
-
-// The character at index i of an aya's text as the search sees it: the
-// character itself, or its base letter with simple=true. 0 means it takes no
-// part in the search (a mark, with simple=true).
-static wchar_t search_chr(const quran_chr_t *txt, size_t i, bool simple) {
-    wchar_t c = (wchar_t) QURAN_TXT_DEC(txt[i]);
-    return simple ? quran_simplify_char(c) : c;
-}
-
-int quran_search(wchar_t *target, bool simple, void *user,
-                 void (*onmatch)(int i, quran_loc_t loc, int start, int end, void *user)) {
-    size_t target_len = wcslen(target);
-    int    matches    = 0;
-    if (target_len == 0) return 0;
-
-    // One aya at a time, so a match never spans two ayas and start/end always
-    // index into the aya that is reported. target is looked for left to right,
-    // trying every start position, reading the aya's text in place (no copy,
-    // no allocation). Matches do not overlap: after one, the search resumes
-    // after its last character.
-    size_t       len;
-    quran_chr_t *txt;
-
-    for (int s = 0; s < QURAN_SURAS; ++s) {
-        for (int a = 0; a < quran.sura_ayas[s]; ++a) {
-            len = quran_read(s, a, &txt);
-
-            for (size_t start = 0; start < len; ++start) {
-                if (search_chr(txt, start, simple) != target[0]) continue;
-
-                size_t matched = 1; // characters of target matched so far
-                size_t last    = start;
-                for (size_t i = start + 1; i < len && matched < target_len; ++i) {
-                    wchar_t c = search_chr(txt, i, simple);
-                    if (!c) continue;            // takes no part: skip it
-                    if (c != target[matched]) break;
-                    ++matched;
-                    last = i;
-                }
-                if (matched < target_len) continue;
-
-                ++matches;
-                if (onmatch != NULL) {
-                    onmatch(matches, QURAN_LOC(s, a), (int) start, (int) last, user);
-                }
-                start = last; // resume after the match (the loop adds one)
-            }
-        }
-    }
-
-    return matches;
-}
-
-struct match_res {
-    int count;
-    quran_loc_t *locs;
-};
-
-void quran_search_locs_onmatch(int _, quran_loc_t loc, int start, int end, void *user) {
-    (void) start; // TODO: consider adding
-    (void) end;
-    struct match_res *res = (struct match_res *) user;
-    if (res->locs == NULL) return;
-    res->locs[res->count++] = loc;
-}
-
-int quran_search_locs(quran_loc_t *locs, wchar_t *target, bool simple) {
-    struct match_res r = {0, locs};
-    return quran_search(target, simple, (void *) &r,
-                        quran_search_locs_onmatch);
 }
 
 int quran_sajda_span(int sura, int aya, int *first, int *last) {

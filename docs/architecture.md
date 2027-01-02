@@ -46,6 +46,17 @@ table in `data.c`, a function in `core/quran_core.c`, an export in
 `quran-engine.js` and a use in `clients/web/src`. The CLI and the terminal
 reader call the same C function.
 
+## Search
+
+`core/quran_search.c` finds text typed in the Uthmani or the modern spelling, with
+or without marks. It does not simplify the text to one spelling. It reads the text and
+the target as lists of letters that carry their possible readings (optional, also an alef, a
+hamza on some seat) and matches the lists. The rules are in a table at the top of the file.
+What was typed has to agree with the text, and is relaxed in steps only when nothing is found.
+`make search-check` tests the rules on every aya, using `data/source/quran-simple-clean.txt`
+as the modern spelling; run it after changing one. `quran_simplify_char()` is only for
+showing text without marks.
+
 ## Web source layout
 
 `clients/web/src` has four folders and a folder may only import from the ones

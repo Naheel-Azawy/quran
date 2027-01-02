@@ -565,10 +565,7 @@ static void do_search(void) {
     size_t n = 0;
     int count;
 
-    for (int i = 0; i < S.plen; ++i) { // same folding the text is searched in
-        wchar_t c = quran_simplify_char(S.pbuf[i]);
-        if (c) q[n++] = c;
-    }
+    for (int i = 0; i < S.plen; ++i) q[n++] = S.pbuf[i];
     while (n > 0 && q[n - 1] == L' ') --n;
     q[n] = L'\0';
     if (n == 0) { set_msg("Nothing to search for"); return; }
@@ -581,11 +578,7 @@ static void do_search(void) {
 
     S.res = malloc((size_t) count * sizeof *S.res);
     if (!S.res) return;
-    quran_search_locs(S.res, q, true);
-    for (int i = 0; i < count; ++i) { // an aya matching twice is one result
-        if (S.nres > 0 && S.res[S.nres - 1] == S.res[i]) continue;
-        S.res[S.nres++] = S.res[i];
-    }
+    S.nres = quran_search_locs(S.res, q, true); // each aya once
     S.view = V_RESULTS;
     S.sel = S.top = 0;
     snprintf(S.msg, sizeof S.msg, "%d results", S.nres);

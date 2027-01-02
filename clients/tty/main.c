@@ -218,9 +218,8 @@ void main_onmatch(int i, quran_loc_t loc, int start, int end, void *_) {
         c = (wchar_t) QURAN_TXT_DEC(txt[i]);
         if ((int) i == start) cli_puts(L">>");
         if (simple) c = quran_simplify_char(c);
-        if (!c) continue;
-        cli_putc(c);
-        if ((int) i == end) cli_puts(L"<<");
+        if (c) cli_putc(c);
+        if ((int) i == end) cli_puts(L"<<"); // can be a mark that is not printed
     }
     cli_putc(L'\n');
 }

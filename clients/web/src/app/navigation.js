@@ -2,12 +2,15 @@ import { morph } from "./sheet.js";
 import { ayaRef } from "../engine/render.js";
 import { TOTAL_PAGES, TOTAL_SURAS, suraNames, suraAyaCount, suraOfPage, indexEntries, firstPageOfSura, pageOfSuraAya } from "../engine/quran-index.js";
 import { fromArabicDigits } from "../lib/text-utils.js";
+import { setHighlightedText, clearHighlights } from "../lib/highlight.js";
 import { closeAllPanels } from "./panels.js";
 import { t, localizeNumber } from "./strings.js";
 
 const MAX_SEARCH_RESULTS  = 50;
 const SEARCH_DEBOUNCE_MS  = 200;
 const MAX_SURA_MATCHES    = 4;
+const EXCERPT_AFTER       = 45; // letters before the first match that still fit the two lines of a result
+const EXCERPT_WORDS       = 3;  // words kept before the match when the start is cut
 
 let vp     = null; // the ViewPager instance, set once it's created
 let engine = null; // the quran engine, for search() and ayaText()
@@ -249,7 +252,26 @@ function parseAyaRef(raw) {
     return aya >= 0 && aya < suraAyaCount[sura] ? { sura, aya } : { sura, bad: true };
 }
 
-function ayaResultItem(sura, aya) {
+// The text of an aya for a result, and the matched spans in it. When the first
+// match is far into the aya, the text starts a few words before it.
+function resultText(sura, aya, spans) {
+    const simple = globalThis.simple;
+    let text = engine.ayaText(sura, aya, simple);
+    if (!spans) return { text, spans: [] };
+    if (simple) spans = engine.simpleSpans(sura, aya, spans);
+    if (!spans.length) return { text, spans };
+    const letters = text.slice(0, spans[0][0]).replace(/[\p{M}\u0640]/gu, "").length;
+    if (letters > EXCERPT_AFTER) {
+        let cut = spans[0][0];
+        for (let i = 0; i <= EXCERPT_WORDS; ++i) cut = Math.max(0, text.lastIndexOf(" ", cut - 1));
+        const lead = "… ";
+        text  = lead + text.slice(cut + 1);
+        spans = spans.map(span => span.map(i => i - cut - 1 + lead.length));
+    }
+    return { text, spans };
+}
+
+function ayaResultItem(sura, aya, matched = null) {
     const li = document.createElement("li");
     li.className = "result-item";
     const label = document.createElement("div");
@@ -257,7 +279,8 @@ function ayaResultItem(sura, aya) {
     label.append(ayaRef(suraNames[sura], aya));
     const text = document.createElement("div");
     text.className = "result-text";
-    text.textContent = engine.ayaText(sura, aya, globalThis.simple);
+    const shown = resultText(sura, aya, matched);
+    setHighlightedText(text, shown.text, shown.spans);
     li.append(label, text);
     li.addEventListener("click", () => goTo(pageOfSuraAya(sura, aya), { sura, aya }));
     return li;
@@ -281,6 +304,7 @@ function showSearchView(active) {
 
 function runSearch() {
     searchResults.innerHTML = "";
+    clearHighlights();
     const raw = searchInput.value.trim();
     if (!raw) { showSearchView(false); return; }
     showSearchView(true);
@@ -332,7 +356,7 @@ function runSearch() {
         : t("navigation.searchResultsCount", { count: localizeNumber(matches.length) });
     searchResults.appendChild(note);
 
-    shown.forEach(({ sura, aya }, i) => appendResult(ayaResultItem(sura, aya), n + i));
+    shown.forEach(({ sura, aya, spans }, i) => appendResult(ayaResultItem(sura, aya, spans), n + i));
 }
 
 // Back to the menu's home view with an empty box. Called when the menu is
@@ -342,6 +366,7 @@ export function resetMenuSearch() {
     clearTimeout(searchTimer);
     searchInput.value = "";
     searchResults.innerHTML = "";
+    clearHighlights();
     showSearchView(false);
 }
 

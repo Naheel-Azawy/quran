@@ -1308,6 +1308,17 @@ input, button, select {
     -webkit-box-orient: vertical;
 }
 
+/* The matched part of a result, see lib/highlight.js. Two rules: a browser that does
+   not know ::highlight() drops the whole rule it is in. */
+::highlight(search-match) {
+    background-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+mark.search-match {
+    background: color-mix(in srgb, var(--accent) 45%, transparent);
+    color:      inherit;
+}
+
 /* ---------- Settings controls ---------- */
 
 .setting-group {

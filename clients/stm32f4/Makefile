@@ -7,7 +7,7 @@ ROOT := ../..
 OUT  := $(ROOT)/build/stm32f4
 
 APP  := src/shell.c src/console.c src/text_store.c src/w25q.c \
-        src/q_core.c src/q_printer.c src/q_main.c src/q_about.c \
+        src/q_core.c src/q_search.c src/q_printer.c src/q_main.c src/q_about.c \
         src/q_data.c src/q_lut.c src/q_abouttxt.c
 DEFS := -std=gnu11 -DQURAN_TEXT_EXTERNAL -DQURAN_NO_TUI -Iinclude
 DEPS := $(wildcard include/*.h src/*.c ld/*.ld host/*.c) $(ROOT)/clients/tty/*.[ch] \

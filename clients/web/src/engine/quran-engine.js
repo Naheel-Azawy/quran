@@ -1,7 +1,8 @@
 import { loadWasm, decodeWchar32 } from "./wasm-loader.js";
 
 const SIZEOF_WCHAR_T     = 4;
-const SIZEOF_QURAN_LOC_T = 2;
+const MATCH_FIELDS       = 3; // quran_match_t: loc, start, end
+const MATCH_SIZE         = MATCH_FIELDS * 2;
 
 // quran_index_entry_t in quran_core.h: four uint16 (kind, number, page, loc)
 const INDEX_ENTRY_FIELDS = 4;
@@ -12,7 +13,7 @@ const SURA_NAME_MAX      = 64; // wchar_t slots, longest real name is 9, title a
 // Everything the C side must export for this file to work.
 const REQUIRED_EXPORTS = [
     "memory", "malloc", "free", "quran_printer_init",
-    "swprint_page", "quran_read", "quran_read_wchar", "quran_search_locs",
+    "swprint_page", "quran_read", "quran_read_wchar", "quran_search_matches",
     "quran_index", "quran_sura_ayas", "quran_sura_name", "quran_sura_title",
     "quran_aya_page", "quran_page_first_loc", "quran_page_header_sura", "quran_line_plan",
     "quran_sajda_span",
@@ -42,7 +43,7 @@ export async function loadQuranEngine(wasmPath = "quran.wasm") {
     const {
         memory, malloc, free,
         quran_printer_init,
-        swprint_page, quran_read, quran_read_wchar, quran_search_locs,
+        swprint_page, quran_read, quran_read_wchar, quran_search_matches,
         quran_index, quran_sura_ayas, quran_sura_name, quran_sura_title,
         quran_aya_page, quran_page_first_loc, quran_page_header_sura, quran_line_plan,
         quran_sajda_span,
@@ -85,23 +86,46 @@ export async function loadQuranEngine(wasmPath = "quran.wasm") {
         return { sura: loc >> 9, aya: loc & 0x1FF };
     }
 
+    // Finds target, in either spelling and with or without marks (the rules are
+    // in quran_search.c). Returns the ayas that match, in order:
+    // [{ sura, aya, spans: [[start, end], ...] }], the spans being indices in
+    // ayaText(sura, aya, false).
     function search(target, simple = true) {
-        const target_w = [...target].map(c => c.codePointAt(0));
+        const target_w = [...target.normalize("NFKC")].map(c => c.codePointAt(0)); // ﷲ, ﻻ and the like
         target_w.push(0);
         const target_ptr = malloc(target_w.length * SIZEOF_WCHAR_T);
         new Uint32Array(memory.buffer).set(target_w, target_ptr / 4);
 
         // first run to get the match count, second to fill the buffer
-        let matches = quran_search_locs(null, target_ptr, simple);
-        const ptr = malloc(SIZEOF_QURAN_LOC_T * matches);
-        matches = quran_search_locs(ptr, target_ptr, simple);
-
-        const locs = new Uint16Array(memory.buffer, ptr, matches);
-        const arr = Array.from(locs, locDecode);
-
-        free(ptr);
+        const count = quran_search_matches(null, 0, target_ptr, simple);
+        const ayas  = [];
+        if (count > 0) {
+            const ptr = malloc(count * MATCH_SIZE);
+            quran_search_matches(ptr, count, target_ptr, simple);
+            const raw = new Uint16Array(memory.buffer, ptr, count * MATCH_FIELDS);
+            let last = -1;
+            for (let i = 0; i < raw.length; i += MATCH_FIELDS) {
+                if (raw[i] !== last) ayas.push({ ...locDecode(raw[i]), spans: [] });
+                last = raw[i];
+                ayas[ayas.length - 1].spans.push([raw[i + 1], raw[i + 2]]);
+            }
+            free(ptr);
+        }
         free(target_ptr);
-        return arr;
+        return ayas;
+    }
+
+    // Spans of search(), as indices in ayaText(sura, aya, true): that text has the
+    // same letters without the marks.
+    function simpleSpans(sura, aya, spans) {
+        const full = ayaText(sura, aya, false), bare = ayaText(sura, aya, true);
+        const before = [0]; // before[i]: letters of bare that come before index i of full
+        let n = 0;
+        for (const c of full) {
+            if (n < bare.length && (/[أإٱ]/.test(c) ? "ا" : c) === bare[n]) ++n;
+            before.push(n);
+        }
+        return spans.map(([start, end]) => [before[start], before[end]]).filter(([start, end]) => end > start);
     }
 
     // ---------- index (see quran_core.h) ----------
@@ -196,7 +220,7 @@ export async function loadQuranEngine(wasmPath = "quran.wasm") {
     const pageHeaderSura = page => quran_page_header_sura(page);        // sura the page header names, -1 if invalid
 
     return {
-        get_page, get_aya, ayaText, search, linePlan, sajdaSpan,
+        get_page, get_aya, ayaText, search, simpleSpans, linePlan, sajdaSpan,
         getIndex, suraName, suraTitle, suraAyas, ayaPage, pageFirstAya, pageHeaderSura,
     };
 }
